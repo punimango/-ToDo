@@ -1,0 +1,30 @@
+{
+  "name": "punitto-todo",
+  "version": "1.0.0",
+  "description": "ぷにっとToDo Android app (Capacitor)",
+  "main": "index.js",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "icons": "python3 tools/make_icons.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
