@@ -5,5 +5,14 @@
   "android": {
     "backgroundColor": "#0D0D0D",
     "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "version": "0",
+      "appReadyTimeout": 10000,
+      "resetWhenUpdate": true
+    }
   }
 }

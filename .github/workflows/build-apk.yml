@@ -5,9 +5,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -17,6 +22,12 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      # 版番号(実行回数)をアプリ本体と自動アップデートの設定に書き込む
+      - name: Stamp version
+        run: |
+          sed -i "s/__APP_VERSION__/${APP_VERSION}/" www/index.html
+          node -e "const f='capacitor.config.json',j=require('./'+f);j.plugins.CapacitorUpdater.version=process.env.APP_VERSION;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
 
       - name: Copy web app into Android project
         run: npx cap sync android
@@ -33,7 +44,23 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # 自動アップデート用: アプリ本体(www)のzipと版情報を作る
+      - name: Make live-update bundle
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk punitto-todo.apk
+          (cd www && zip -qr ../www.zip .)
+          echo "{\"version\":\"${APP_VERSION}\",\"url\":\"https://github.com/${GITHUB_REPOSITORY}/releases/download/live-${APP_VERSION}/www.zip\"}" > version.json
+          cat version.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "live-${APP_VERSION}" www.zip version.json punitto-todo.apk \
+            --title "ぷにっとToDo v${APP_VERSION}" \
+            --notes "自動ビルド ${APP_VERSION}" --latest
+
       - uses: actions/upload-artifact@v4
         with:
           name: punitto-todo-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: punitto-todo.apk

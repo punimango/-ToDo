@@ -1,6 +1,6 @@
 # ぷにっとToDo — Androidアプリ
 
-Web版の ぷにっとToDo を、そのまま Android アプリにしたプロジェクトです（Capacitor 9）。
+Web版の ぷにっとToDo を、そのまま Android アプリにしたプロジェクトです（Capacitor 8）。
 ストアには出さず、自分のスマホに直接入れる前提です。
 
 ## アプリ版で変わったこと
@@ -12,6 +12,14 @@ Web版の ぷにっとToDo を、そのまま Android アプリにしたプロ�
 - アイコンと起動画面は黒地に「01.」です（`tools/make_icons.py` で作り直せます）。
 
 注意: 予定はスマホの中（アプリ内）に保存されます。claude.ai で使っていたWeb版の予定は引き継がれません。
+
+## 自動アップデート
+
+- アプリは起動したとき（とアプリに戻ったとき）に、GitHub の最新リリースの `version.json` を確認します。
+- 新しい版があれば裏でダウンロードし、「UPDATE READY」のお知らせを出します。次にアプリを開いたときから新しい版になります。
+- 画面や動きの変更は、`main` にアップロードするだけで自動で届きます（APK の入れ直しは不要）。
+- アイコン・権限・プラグインなど Android 側を変えたときだけ、新しい APK を入れ直してください。
+- 最新の APK はいつでも https://github.com/punimango/-ToDo/releases/latest/download/punitto-todo.apk から取れます。
 
 ## APK の作り方
 

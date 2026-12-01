@@ -350,6 +350,13 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .ghost::before{animation:none;border-radius:10px}.ghost b{position:relative;z-index:2}
 .done::before{display:none}
 @media (hover:hover){.ev:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink),var(--cau),var(--ins)}}
+.uptoast{position:fixed;left:14px;right:14px;bottom:110px;z-index:40;max-width:532px;margin:0 auto;background:var(--ink);color:var(--paper);padding:10px 12px 9px 16px;display:flex;align-items:center;gap:10px;box-shadow:4px 4px 0 var(--m1);border-radius:10px;opacity:0;pointer-events:none;transform:translateY(140%) rotate(-2deg)}
+.uptoast.on{animation:tin .32s var(--ez) forwards}.uptoast.off{animation:tout .25s ease-in forwards}
+@keyframes tin{from{transform:translateY(140%) rotate(-2deg);opacity:0}to{transform:rotate(-1deg);opacity:1}}
+@keyframes tout{from{transform:rotate(-1deg);opacity:1}to{transform:translateY(60%) rotate(-1deg);opacity:0}}
+.uptoast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,var(--ac) 0 5px,transparent 5px 10px)}
+.uptoast b{font-family:var(--fd);font-weight:400;font-size:15px;letter-spacing:.08em;color:var(--ac);white-space:nowrap}
+.uptoast span{font-family:var(--fj);font-weight:700;font-size:11.5px;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ov .si{opacity:1;transform:none}#wipe{display:none}}
 </style>
 </head>
@@ -414,6 +421,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   </div>
 </div>
 <div id="ghost" class="ghost" hidden></div>
+<div id="uptoast" class="uptoast" role="status" aria-live="polite"><b>UPDATE READY</b><span>新しい版を受け取りました。次に開くと切り替わります</span></div>
 <div id="wipe"></div>
 <div id="boot" aria-hidden="true"><span class="sc"></span><div class="n" id="bn">000</div><div class="bar"><i id="bb"></i></div><p>LOADING TIMETABLE</p></div>
 <div id="dw" aria-label="1時間の幅ダイヤル"><div id="dial"></div><div id="ct"><span id="zn">4</span><small>/ 10</small></div></div>
@@ -814,7 +822,31 @@ setInterval(()=>{if(!drag&&!rs)render()},60000);
   })(t0);
 })();
 /* ---- Androidアプリ: ステータスバーと戻るボタン ---- */
+const APP_VERSION='__APP_VERSION__';
+const VERSION_URL='https://github.com/punimango/-ToDo/releases/latest/download/version.json';
+let upBusy=false,toastT=0;
+function showUpToast(){const t=$('#uptoast');clearTimeout(toastT);t.className='uptoast';void t.offsetWidth;t.className='uptoast on';buzz(10);toastT=setTimeout(()=>t.className='uptoast off',3500)}
+async function checkUpdate(){
+  const UP=NP&&NP.CapacitorUpdater;
+  if(upBusy||!UP||!NP.CapacitorHttp)return;upBusy=true;
+  try{
+    const r=await NP.CapacitorHttp.get({url:VERSION_URL+'?t='+Date.now(),responseType:'json'});
+    const v=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    if(!v||!v.version||!v.url)return;
+    const nv=Number(v.version),cv=Number(APP_VERSION);
+    if(!isNaN(cv)&&nv<=cv)return;
+    let pend=null;try{pend=localStorage.getItem('punitodo-pending')}catch(e){}
+    if(pend===String(v.version))return;
+    const b=await UP.download({url:v.url,version:String(v.version)});
+    await UP.next({id:b.id});
+    try{localStorage.setItem('punitodo-pending',String(v.version))}catch(e){}
+    showUpToast();
+  }catch(e){}finally{upBusy=false}
+}
 if(NP){
+  try{NP.CapacitorUpdater&&NP.CapacitorUpdater.notifyAppReady()}catch(e){}
+  setTimeout(checkUpdate,1500);
+  try{NP.App&&NP.App.addListener('resume',()=>setTimeout(checkUpdate,800))}catch(e){}
   try{NP.StatusBar&&NP.StatusBar.setOverlaysWebView({overlay:false});NP.StatusBar&&NP.StatusBar.setBackgroundColor({color:'#0D0D0D'});NP.StatusBar&&NP.StatusBar.setStyle({style:'DARK'})}catch(e){}
   try{NP.App&&NP.App.addListener('backButton',()=>{
     if($('#tsheet').classList.contains('show'))closeTheme();
