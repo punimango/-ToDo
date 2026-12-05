@@ -359,6 +359,52 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .uptoast span{font-family:var(--fj);font-weight:700;font-size:11.5px;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ov .si{opacity:1;transform:none}#wipe{display:none}}
 </style>
+<style id="bk-css">
+/* ===== バックアップ欄(段階0・既存CSSと分離) ===== */
+#tsheet .pn{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+.bk{margin-top:22px;padding-top:18px;border-top:2px dashed rgba(13,13,13,.3)}
+.bk h3{font-family:var(--fd);font-weight:400;font-size:22px;line-height:1;letter-spacing:.02em;margin:0 0 10px}
+.bk-st{display:flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--ink);padding:9px 10px;font-family:var(--fj);font-weight:700;font-size:12.5px}
+.bk-st .lamp{width:12px;height:12px;flex:none;background:var(--ac);border:2px solid var(--ink);transform:rotate(45deg)}
+.bk-st.old .lamp{background:var(--m1);animation:bkblink 1.6s steps(2) infinite}
+.bk-st em{margin-left:auto;font-style:normal;font-family:var(--fd);font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--gray)}
+@keyframes bkblink{50%{opacity:.25}}
+.bk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bk-b{height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 12px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--fj);font-weight:900;font-size:15px;text-align:left;transition:transform .1s,box-shadow .1s}
+.bk-b small{font-family:var(--fd);font-weight:400;font-size:10.5px;letter-spacing:.12em;color:var(--gray)}
+.bk-b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.bk-b.pri{background:var(--grad);color:var(--on)}
+.bk-b.pri small{color:inherit;opacity:.7}
+.bk-undo{margin-top:12px;width:100%;height:40px;background:transparent;border:2px dashed var(--ink);font-family:var(--fj);font-weight:700;font-size:12.5px;color:var(--ink)}
+.bk-undo:active{background:var(--ink);color:var(--paper)}
+/* 読み込みパネル */
+.bk-in textarea,.bk-out{width:100%;height:96px;border:2px solid var(--ink);border-radius:0;background:var(--white);padding:10px;font:500 12px/1.4 ui-monospace,monospace;resize:none;box-shadow:4px 4px 0 var(--ink)}
+.bk-or{display:flex;align-items:center;gap:8px;margin:12px 0;font-family:var(--fd);font-size:12px;letter-spacing:.14em;color:var(--gray)}
+.bk-or::before,.bk-or::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--gray) 0 4px,transparent 4px 8px)}
+/* 確認 */
+.bk-cmp{display:grid;grid-template-columns:1fr 28px 1fr;align-items:stretch;margin-top:4px}
+.bk-card{border:2px solid var(--ink);background:var(--white);padding:10px}
+.bk-card.new{box-shadow:5px 5px 0 var(--m1)}
+.bk-card p{margin:0 0 6px;font-family:var(--fd);font-size:11px;letter-spacing:.14em;color:var(--gray)}
+.bk-card ul{list-style:none;margin:0;padding:0;font-family:var(--fj);font-weight:700;font-size:13px;line-height:1.7}
+.bk-card ul b{font-family:var(--fd);font-weight:400;font-size:18px;margin-right:2px}
+.bk-card time{display:block;margin-top:6px;font-family:var(--fu);font-size:10.5px;color:var(--gray)}
+.bk-ar{display:grid;place-items:center;font-family:var(--fd);font-size:20px}
+.bk-warn{margin:14px 0 0;padding:8px 10px;background:repeating-linear-gradient(-45deg,rgba(255,57,57,.12) 0 8px,transparent 8px 16px);border-left:5px solid var(--m1);font-family:var(--fj);font-weight:700;font-size:12px}
+.bk-hold{position:relative;overflow:hidden}
+.bk-hold i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;opacity:.25;pointer-events:none}
+.bk-hold.go i{transition:transform .6s linear;transform:scaleX(1)}
+/* 完了トースト */
+.bk-toast{position:fixed;left:50%;top:60px;width:max-content;max-width:calc(100vw - 28px);z-index:120;transform:translate(-50%,-140%) rotate(-2deg);background:var(--ink);color:var(--paper);padding:10px 14px;box-shadow:5px 5px 0 var(--ac);display:flex;gap:10px;align-items:center;font-family:var(--fj);font-weight:700;font-size:13px;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bk-toast b{white-space:nowrap;font-family:var(--fd);font-weight:400;letter-spacing:.1em;color:var(--ac)}
+.bk-toast.show{transform:translate(-50%,0) rotate(-2deg)}
+.bk-toast.err{box-shadow:5px 5px 0 var(--m1)}.bk-toast.err b{color:var(--m1)}
+.bk-file{width:100%;position:relative;cursor:pointer}
+.bk-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bk-out{height:180px}
+.bk-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bkIn h2,#bkCf h2,#bkEx h2{margin-bottom:14px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -412,15 +458,56 @@ body.dragging,body.dragging *{cursor:grabbing!important}
   </form>
 </div>
 <div id="tsheet" class="ov">
-  <div class="pn" role="dialog" aria-label="テーマ設定">
+  <div class="pn" role="dialog" aria-label="設定">
+   <div id="bkHome">
     <p class="eb si" style="--i:0">SETTINGS — 01</p>
     <h2 class="si" style="--i:1">APPEARANCE / THEME</h2>
     <div class="thg si" style="--i:2" id="thg"></div>
     <p class="tnote si" style="--i:3">押すとすぐ全体の色が変わります。予定の色は変わりません。</p>
-    <div class="row si" style="--i:4"><button type="button" class="big" id="tclose">閉じる</button></div>
+    <section class="bk si" style="--i:4" aria-label="バックアップ">
+      <p class="eb">DATA — 02</p>
+      <h3>BACKUP / RESTORE</h3>
+      <div class="bk-st" id="bkSt"><span class="lamp"></span><span id="bkStT">まだバックアップしていません</span><em id="bkCnt"></em></div>
+      <div class="bk-row">
+        <button type="button" class="bk-b pri" id="bkExp"><span id="bkExpT">コピー</span><small id="bkExpS">EXPORT</small></button>
+        <button type="button" class="bk-b" id="bkImp"><span>読み込む</span><small>RESTORE</small></button>
+      </div>
+      <button type="button" class="bk-undo" id="bkUndo" hidden>↶ 復元する前のデータに戻す</button>
+    </section>
+    <div class="row si" style="--i:5"><button type="button" class="big" id="tclose">閉じる</button></div>
+   </div>
+   <div id="bkIn" class="bk-in" hidden>
+    <p class="eb">DATA — RESTORE 1/2</p>
+    <h2>LOAD BACKUP</h2>
+    <label class="bk-b bk-file"><span>ファイルを選ぶ</span><small>.JSON</small><input type="file" id="bkFile" accept="application/json,.json,text/plain"></label>
+    <div class="bk-or">OR PASTE</div>
+    <textarea id="bkTxt" placeholder='{"app":"punitto-todo", ...} を貼り付け' spellcheck="false"></textarea>
+    <p class="err" id="bkErr"></p>
+    <div class="row"><button type="button" class="big del" data-bk="home">戻る</button><button type="button" class="big" id="bkCheck">中身を確かめる</button></div>
+   </div>
+   <div id="bkCf" hidden>
+    <p class="eb" id="bkCfE">DATA — RESTORE 2/2</p>
+    <h2>REPLACE ALL?</h2>
+    <div class="bk-cmp">
+      <div class="bk-card"><p>NOW</p><ul id="bkNow"></ul><time>この端末の今のデータ</time></div>
+      <div class="bk-ar">→</div>
+      <div class="bk-card new"><p id="bkNewL">BACKUP</p><ul id="bkNew"></ul><time id="bkNewT"></time></div>
+    </div>
+    <p class="bk-warn">今のデータはすべて置き換わります。直前の状態は自動で退避するので、あとで戻せます。</p>
+    <p class="err" id="bkErr2"></p>
+    <div class="row"><button type="button" class="big del" id="bkBack2">やめる</button><button type="button" class="big bk-hold" id="bkRep"><i></i>長押しで置き換える</button></div>
+   </div>
+   <div id="bkEx" hidden>
+    <p class="eb">DATA — EXPORT</p>
+    <h2>COPY THIS</h2>
+    <p class="tnote" style="margin:0 0 10px">自動でコピーできませんでした。下の文字をすべて選んでコピーし、メモなどに保存してください。</p>
+    <textarea id="bkOut" class="bk-out" readonly></textarea>
+    <div class="row"><button type="button" class="big del" data-bk="home">戻る</button><button type="button" class="big" id="bkSel">すべて選択</button></div>
+   </div>
   </div>
 </div>
 <div id="ghost" class="ghost" hidden></div>
+<div id="bktoast" class="bk-toast" role="status" aria-live="polite"><b></b><span></span></div>
 <div id="uptoast" class="uptoast" role="status" aria-live="polite"><b>UPDATE READY</b><span>新しい版を受け取りました。次に開くと切り替わります</span></div>
 <div id="wipe"></div>
 <div id="boot" aria-hidden="true"><span class="sc"></span><div class="n" id="bn">000</div><div class="bar"><i id="bb"></i></div><p>LOADING TIMETABLE</p></div>
@@ -468,7 +555,7 @@ let tasks=[],first=todayK(),lastFirst=null;
 
 function load(){
   const M={study:'mint',work:'peach',other:'lav'};
-  try{const s=localStorage.getItem(KEY);if(s){tasks=JSON.parse(s);tasks.forEach(t=>{if(M[t.cat])t.cat=M[t.cat]});return}}catch(e){}
+  try{const s=localStorage.getItem(KEY);if(s){tasks=JSON.parse(s);tasks.forEach(t=>{if(M[t.cat])t.cat=M[t.cat]});return}}catch(e){try{const s=localStorage.getItem(KEY);if(s)localStorage.setItem(KEY+'-broken-'+Date.now(),s)}catch(_){}}
   const t=todayK(),n=addDays(t,1);
   tasks=[
     {id:uid(),title:'英単語',cat:'mint',day:t,start:540,dur:120,done:false,sample:1},
@@ -849,7 +936,7 @@ if(NP){
   try{NP.App&&NP.App.addListener('resume',()=>setTimeout(checkUpdate,800))}catch(e){}
   try{NP.StatusBar&&NP.StatusBar.setOverlaysWebView({overlay:false});NP.StatusBar&&NP.StatusBar.setBackgroundColor({color:'#0D0D0D'});NP.StatusBar&&NP.StatusBar.setStyle({style:'DARK'})}catch(e){}
   try{NP.App&&NP.App.addListener('backButton',()=>{
-    if($('#tsheet').classList.contains('show'))closeTheme();
+    if($('#tsheet').classList.contains('show')){if(!(window.PTBackup&&PTBackup.back()))closeTheme()}
     else if($('#sheet').classList.contains('show'))closeSheet();
     else if(dw.classList.contains('show'))showDial(false);
     else if(drag){endDrag(true)}
@@ -858,6 +945,139 @@ if(NP){
   })}catch(e){}
 }
 }
+</script>
+<script>
+/* ===== バックアップ・復元(段階0) — 既存の予定データには読み込み時以外ふれない ===== */
+(()=>{
+const $=s=>document.querySelector(s);
+const APP='punitto-todo',FORMAT=1,P='punitodo-';
+const UNDO=P+'restore-undo',META=P+'meta-v1',FLASH=P+'flash';
+const NP=(()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?(C.Plugins||{}):null})();
+const COUNTERS=[{key:P+'v1',label:'予定',n:v=>Array.isArray(v)?v.length:0}];
+// 書き出し・置き換えの対象外
+const skip=k=>!k.startsWith(P)||k===P+'pending'||k===UNDO||k===META||k===FLASH||k.includes('-broken-');
+const LS=window.localStorage;
+const buzz=n=>{try{if(NP&&NP.Haptics){NP.Haptics.impact({style:n>12?'HEAVY':n>6?'MEDIUM':'LIGHT'});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+
+function snapshot(){
+  const keys={};
+  for(let i=0;i<LS.length;i++){const k=LS.key(i);if(!skip(k))keys[k]=LS.getItem(k)}
+  return{app:APP,format:FORMAT,exportedAt:new Date().toISOString(),from:NP?'android':'web',keys,counts:counts(keys)};
+}
+function counts(keys){const c={};COUNTERS.forEach(x=>{try{c[x.label]=keys[x.key]==null?0:x.n(JSON.parse(keys[x.key]))}catch(e){c[x.label]=0}});return c}
+const cntHTML=c=>Object.entries(c).map(([k,v])=>`<li><b>${v}</b>${k}</li>`).join('');
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'日時不明':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+
+/* ---- 検証: 1つでも外れたら理由を返す(何も変えない) ---- */
+function validate(text){
+  let o;try{o=JSON.parse(String(text).trim())}catch(e){return{err:'JSONとして読めません。コピーが途中で切れていないか確かめてください'}}
+  if(!o||o.app!==APP)return{err:'ぷにっとToDoのバックアップではありません'};
+  if(typeof o.format!=='number'||o.format<1)return{err:'バックアップの形が分かりません'};
+  if(o.format>FORMAT)return{err:'新しい版のアプリで作られたバックアップです。アプリを更新してください'};
+  if(!o.keys||typeof o.keys!=='object')return{err:'データが入っていません'};
+  for(const [k,v] of Object.entries(o.keys)){
+    if(!k.startsWith(P))return{err:`知らない項目があります(${k})`};
+    if(typeof v!=='string')return{err:`${k} の中身が壊れています`};
+  }
+  if(o.keys[P+'v1']==null)return{err:'予定のデータが入っていません'};
+  let t;try{t=JSON.parse(o.keys[P+'v1'])}catch(e){return{err:'予定のデータが壊れています'}}
+  if(!Array.isArray(t))return{err:'予定のデータが壊れています'};
+  for(const x of t){if(!x||typeof x.id!=='string'||typeof x.title!=='string'||typeof x.start!=='number'||typeof x.dur!=='number')return{err:'予定のデータに足りない項目があります'}}
+  for(const [k,v] of Object.entries(o.keys)){
+    if(k===P+'v1'||!/-v\d+$/.test(k))continue;
+    let d;try{d=JSON.parse(v)}catch(e){return{err:`${k} が壊れています`}}
+    if(!d||typeof d.schema!=='number')return{err:`${k} の版が分かりません`};
+  }
+  return{data:o};
+}
+
+/* ---- 置き換え: 退避 → 消す → 書く → 読み直し確認 → 失敗なら戻す ---- */
+function writeKeys(keys){
+  const old=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(!skip(k))old.push(k)}
+  old.forEach(k=>LS.removeItem(k));
+  for(const [k,v] of Object.entries(keys))LS.setItem(k,v);
+  for(const [k,v] of Object.entries(keys))if(LS.getItem(k)!==v)throw new Error('verify');
+}
+function replaceAll(o,label){
+  const before=snapshot();
+  try{LS.setItem(UNDO,JSON.stringify(before))}catch(e){return'今のデータを退避できませんでした(容量不足)。何も変更していません'}
+  try{writeKeys(o.keys)}catch(e){
+    try{writeKeys(before.keys)}catch(_){}
+    return'書き込みに失敗したので、元のデータに戻しました';
+  }
+  const c=counts(o.keys);
+  try{LS.setItem(FLASH,JSON.stringify({b:label,m:Object.entries(c).map(([k,v])=>`${k} ${v}件`).join('・')+'を復元しました'}))}catch(e){}
+  location.reload();
+  return null;
+}
+
+/* ---- 画面 ---- */
+let view='home',cand=null,candLabel='RESTORED';
+function show(v){view=v;['Home','In','Cf','Ex'].forEach(k=>$('#bk'+k).hidden=k.toLowerCase()!==v);const pn=$('#tsheet .pn');if(pn)pn.scrollTop=0}
+function status(){
+  let meta={};try{meta=JSON.parse(LS.getItem(META)||'{}')||{}}catch(e){}
+  const st=$('#bkSt'),t=$('#bkStT');
+  if(meta.lastExport){
+    const d=Math.floor((Date.now()-new Date(meta.lastExport))/864e5);
+    t.textContent='最終バックアップ '+(d<=0?'今日':d+'日前');st.classList.toggle('old',d>=7);
+  }else{t.textContent='まだバックアップしていません';st.classList.add('old')}
+  const c=snapshot().counts;$('#bkCnt').textContent=Object.entries(c).map(([k,v])=>`${k} ${v}`).join(' / ');
+  $('#bkUndo').hidden=LS.getItem(UNDO)==null;
+  $('#bkExpT').textContent=NP?'保存・共有':'コピー';$('#bkExpS').textContent=NP?'EXPORT · FILE':'EXPORT · CLIPBOARD';
+}
+let tt=0;
+function toast(lb,msg,bad){const t=$('#bktoast');t.querySelector('b').textContent=lb;t.querySelector('span').textContent=msg;t.classList.toggle('err',!!bad);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function marked(){try{LS.setItem(META,JSON.stringify({lastExport:new Date().toISOString()}))}catch(e){}status()}
+
+async function exportNow(){
+  const o=snapshot(),json=JSON.stringify(o,null,1),d=new Date();
+  const name=`punitto-todo-backup-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  buzz(10);
+  if(NP&&NP.Filesystem&&NP.Share){
+    try{
+      const w=await NP.Filesystem.writeFile({path:name,data:json,directory:'CACHE',encoding:'utf8'});
+      await NP.Share.share({title:name,dialogTitle:'バックアップの保存先',files:[w.uri]});
+      marked();toast('EXPORT','バックアップを書き出しました');return;
+    }catch(e){if(/cancel/i.test(String(e&&e.message||e)))return}
+  }
+  try{await navigator.clipboard.writeText(json);marked();toast('EXPORT','バックアップをコピーしました。メモなどに貼って保存してください');return}catch(e){}
+  $('#bkOut').value=json;show('ex');marked();
+}
+function check(){
+  const r=validate($('#bkTxt').value);
+  if(r.err){$('#bkErr').textContent=r.err+'。何も変更していません';buzz(20);return}
+  openConfirm(r.data,'RESTORED','BACKUP');
+}
+function openConfirm(o,label,head){
+  cand=o;candLabel=label;$('#bkErr2').textContent='';
+  $('#bkNow').innerHTML=cntHTML(snapshot().counts);
+  $('#bkNew').innerHTML=cntHTML(counts(o.keys));$('#bkNewL').textContent=head;
+  $('#bkNewT').textContent=when(o.exportedAt)+' · '+(o.from==='android'?'Android':o.from==='web'?'Web':'不明');
+  show('cf');buzz(8);
+}
+// 長押しで確定
+const rep=$('#bkRep');let ht=0;
+const hdown=e=>{e.preventDefault();rep.classList.add('go');buzz(6);ht=setTimeout(()=>{rep.classList.remove('go');buzz(20);const err=cand&&replaceAll(cand,candLabel);if(err){$('#bkErr2').textContent=err;toast('NOT LOADED',err,true)}},650)};
+const hup=()=>{clearTimeout(ht);rep.classList.remove('go')};
+rep.addEventListener('pointerdown',hdown);['pointerup','pointerleave','pointercancel'].forEach(t=>rep.addEventListener(t,hup));
+rep.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('#bkExp').addEventListener('click',exportNow);
+$('#bkImp').addEventListener('click',()=>{$('#bkTxt').value='';$('#bkErr').textContent='';$('#bkFile').value='';show('in');buzz(8)});
+$('#bkCheck').addEventListener('click',check);
+$('#bkBack2').addEventListener('click',()=>show(candLabel==='UNDONE'?'home':'in'));
+$('#bkSel').addEventListener('click',()=>{const t=$('#bkOut');t.focus();t.select();try{document.execCommand('copy')}catch(e){}});
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{$('#bkTxt').value=await f.text();check()}catch(er){$('#bkErr').textContent='ファイルを読めませんでした。何も変更していません'}});
+$('#bkUndo').addEventListener('click',()=>{let o=null;try{o=JSON.parse(LS.getItem(UNDO))}catch(e){}const r=o&&validate(JSON.stringify(o));if(!r||r.err){toast('NOT LOADED','退避したデータが読めません',true);return}openConfirm(r.data,'UNDONE','BEFORE')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(b)show(b.dataset.bk)});
+$('#themeBtn').addEventListener('click',()=>{show('home');status()});
+
+window.PTBackup={back(){if(view!=='home'){show(view==='cf'&&candLabel!=='UNDONE'?'in':'home');return true}return false},validate,snapshot};
+// 復元直後のお知らせ
+try{const f=LS.getItem(FLASH);if(f){LS.removeItem(FLASH);const o=JSON.parse(f);setTimeout(()=>toast(o.b,o.m),900)}}catch(e){}
+status();
+})();
 </script>
 </body>
 </html>
