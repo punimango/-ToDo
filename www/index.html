@@ -395,9 +395,9 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .bk-hold i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;opacity:.25;pointer-events:none}
 .bk-hold.go i{transition:transform .6s linear;transform:scaleX(1)}
 /* 完了トースト */
-.bk-toast{position:fixed;left:50%;top:60px;width:max-content;max-width:calc(100vw - 28px);z-index:120;transform:translate(-50%,-140%) rotate(-2deg);background:var(--ink);color:var(--paper);padding:10px 14px;box-shadow:5px 5px 0 var(--ac);display:flex;gap:10px;align-items:center;font-family:var(--fj);font-weight:700;font-size:13px;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bk-toast{position:fixed;left:50%;top:60px;width:max-content;max-width:calc(100vw - 28px);z-index:120;transform:translate(-50%,-140%) rotate(-2deg);background:var(--ink);color:var(--paper);padding:10px 14px;box-shadow:5px 5px 0 var(--ac);display:flex;gap:10px;align-items:center;font-family:var(--fj);font-weight:700;font-size:13px;opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .2s,visibility 0s .3s}
 .bk-toast b{white-space:nowrap;font-family:var(--fd);font-weight:400;letter-spacing:.1em;color:var(--ac)}
-.bk-toast.show{transform:translate(-50%,0) rotate(-2deg)}
+.bk-toast.show{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .15s,visibility 0s}
 .bk-toast.err{box-shadow:5px 5px 0 var(--m1)}.bk-toast.err b{color:var(--m1)}
 .bk-file{width:100%;position:relative;cursor:pointer}
 .bk-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
