@@ -52,4 +52,4 @@ Web版の ぷにっとToDo を、そのまま Android アプリにしたプロ�
 - `tools/make_icons.py` … アイコンと起動画面を作るスクリプト
 
 ### 版番号について
-GitHub Actions の実行番号がそのまま版番号になり、APKの versionCode と自動アップデートの版の両方に使われます。設定シートの「APP v番号」を押すと、その場で更新を確認できます。
+GitHub Actions の実行番号がそのまま版番号になり、APKの versionCode と自動アップデートの版の両方に使われます。設定シートの「APP v番号」を押すと、その場で更新を確認できます。版情報(version.json)にはzipのSHA-256(checksum)が必要です。
