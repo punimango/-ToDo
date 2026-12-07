@@ -619,18 +619,18 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .cal button.ok{background:var(--grad);color:var(--on)}
 .cal button.part{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ac) 50%,var(--white)) 0 4px,var(--white) 4px 8px)}
 .cal button.rest{border-style:dashed;border-color:var(--silver);color:var(--silver)}
-.cal button.pre{border-color:var(--paper2);color:var(--silver)}
+.cal button.pre{background:var(--char);border-color:var(--char);color:var(--steel)}
 .cal button.fut{border-color:var(--paper2);color:var(--silver);pointer-events:none}
 .cal button.td{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ac)}
 .calhd{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .calhd b{font-family:var(--fd);font-weight:400;font-size:22px;letter-spacing:.04em}
 .calhd button{width:40px;height:34px;border:2px solid var(--ink);border-radius:8px;background:var(--white);font-family:var(--fd);font-size:16px}
 .calhd button:disabled{opacity:.3}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:14px}
 .stats div{background:var(--ink);color:var(--paper);border-radius:9px;padding:7px 4px 6px;text-align:center}
-.stats b{display:block;font-family:var(--fd);font-weight:400;font-size:22px;line-height:1}
+.stats b{display:block;font-family:var(--fd);font-weight:400;font-size:20px;line-height:1;white-space:nowrap}
 .stats b em{font-style:normal;font-size:12px;color:var(--ac)}
-.stats small{display:block;margin-top:3px;font-family:var(--fj);font-weight:700;font-size:9.5px;color:var(--silver)}
+.stats small{display:block;margin-top:3px;font-family:var(--fj);font-weight:700;font-size:9px;color:var(--silver);white-space:nowrap}
 .lg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-family:var(--fj);font-weight:700;font-size:10.5px;color:var(--steel)}
 .lg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:4px}
 #nxWipe{position:fixed;inset:0;z-index:59;pointer-events:none;overflow:hidden;display:none;max-width:560px;margin:0 auto}
@@ -706,7 +706,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <h2 id="cTitle"></h2>
     <div class="calhd"><button type="button" id="cPrev" aria-label="前の月">‹</button><b id="cMon"></b><button type="button" id="cNext" aria-label="次の月">›</button></div>
     <div class="cal" id="cGrid"></div>
-    <div class="lg"><span><i style="background:var(--grad)"></i>達成</span><span><i style="background:repeating-linear-gradient(-45deg,var(--ac) 0 3px,#fff 3px 6px)"></i>実行</span><span><i style="background:#fff"></i>未実行</span><span><i style="border-style:dashed;border-color:var(--silver)"></i>休み</span></div>
+    <div class="lg"><span><i style="background:var(--grad)"></i>達成</span><span><i style="background:repeating-linear-gradient(-45deg,var(--ac) 0 3px,#fff 3px 6px)"></i>実行</span><span><i style="background:#fff"></i>未実行</span><span><i style="border-style:dashed;border-color:var(--silver)"></i>休み</span><span><i style="background:var(--char);border-color:var(--char)"></i>対象外</span></div>
     <div class="stats" id="cStats"></div>
     <div class="row"><button type="button" class="big del" id="cEdit">編集</button><button type="button" class="big" data-close>閉じる</button></div>
   </div>
@@ -759,7 +759,8 @@ const startK=h=>{let s=(h.createdAt||'').slice(0,10)||today();for(const k in D.l
 const val=(h,k)=>{const v=D.logs[k]&&D.logs[k][h.id];return typeof v==='number'?v:0};
 const sched=(h,k)=>h.days.includes(pd(k).getDay())&&k>=startK(h);
 const st=(h,k)=>{const v=val(h,k);if(h.kind==='check')return v>0?'ok':'none';return v>=h.target?'ok':v>0?'part':'none'};
-function rate(h,a,b){let n=0,ok=0;for(let k=a;k<=b;k=addD(k,1)){if(!sched(h,k))continue;n++;if(st(h,k)==='ok')ok++}return n?Math.round(ok/n*100):null}
+function tally(h,a,b){let n=0,ok=0;for(let k=a;k<=b;k=addD(k,1)){if(!sched(h,k))continue;n++;if(st(h,k)==='ok')ok++}return{n,ok}}
+function rate(h,a,b){const t=tally(h,a,b);return t.n?Math.round(t.ok/t.n*100):null}
 function streak(h){
   let k=today(),n=0;const s=startK(h);
   if(sched(h,k)&&val(h,k)<=0)k=addD(k,-1);
@@ -848,12 +849,12 @@ function drawCal(){
   $('#cNext').disabled=cY>new Date().getFullYear()||(cY===new Date().getFullYear()&&cM>=new Date().getMonth());
   let g=DW.split('').map(x=>`<span class="w">${x}</span>`).join('')+'<span></span>'.repeat(first);
   for(let d=1;d<=n;d++){const k=`${cY}-${pad(cM+1)}-${pad(d)}`;let c;
-    if(k>t)c='fut';else{const x=st(h,k);c=x==='ok'?'ok':x==='part'?'part':!h.days.includes(pd(k).getDay())?'rest':k<s?'pre':''}
+    if(k>t)c='fut';else{const x=st(h,k);c=x==='ok'?'ok':x==='part'?'part':k<s?'pre':!h.days.includes(pd(k).getDay())?'rest':''}
     g+=`<button type="button" class="${c}${k===t?' td':''}" data-k="${k}" aria-label="${cM+1}月${d}日">${d}</button>`}
   $('#cGrid').innerHTML=g;
-  const ms=`${cY}-${pad(cM+1)}-01`,me=`${cY}-${pad(cM+1)}-${pad(n)}`,mr=rate(h,ms,me<t?me:t),wd=(pd(t).getDay()+6)%7,wr=rate(h,addD(t,-wd),t);
+  const ms=`${cY}-${pad(cM+1)}-01`,me=`${cY}-${pad(cM+1)}-${pad(n)}`,mt=tally(h,ms,me<t?me:t),mr=mt.n?Math.round(mt.ok/mt.n*100):null,wd=(pd(t).getDay()+6)%7,wr=rate(h,addD(t,-wd),t);
   const f=v=>v==null?'—':v;
-  $('#cStats').innerHTML=`<div><b>${f(mr)}<em>${mr==null?'':'%'}</em></b><small>この月の達成率</small></div><div><b>${f(wr)}<em>${wr==null?'':'%'}</em></b><small>今週</small></div><div><b>${did30(h)}<em>日</em></b><small>30日で実行</small></div><div><b>${streak(h)}<em>日</em></b><small>連続</small></div>`;
+  $('#cStats').innerHTML=`<div><b>${f(mr)}<em>${mr==null?'':'%'}</em></b><small>月の達成率</small></div><div><b>${mt.n}<em>日</em></b><small>数えた日</small></div><div><b>${f(wr)}<em>${wr==null?'':'%'}</em></b><small>今週</small></div><div><b>${did30(h)}<em>日</em></b><small>30日で実行</small></div><div><b>${streak(h)}<em>日</em></b><small>連続</small></div>`;
 }
 $('#cPrev').addEventListener('click',()=>{cM--;if(cM<0){cM=11;cY--}drawCal();buzz(6)});
 $('#cNext').addEventListener('click',()=>{cM++;if(cM>11){cM=0;cY++}drawCal();buzz(6)});
