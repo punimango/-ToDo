@@ -350,8 +350,8 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .ghost::before{animation:none;border-radius:10px}.ghost b{position:relative;z-index:2}
 .done::before{display:none}
 @media (hover:hover){.ev:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink),var(--cau),var(--ins)}}
-.uptoast{position:fixed;left:14px;right:14px;bottom:110px;z-index:40;max-width:532px;margin:0 auto;background:var(--ink);color:var(--paper);padding:10px 12px 9px 16px;display:flex;align-items:center;gap:10px;box-shadow:4px 4px 0 var(--m1);border-radius:10px;opacity:0;pointer-events:none;transform:translateY(140%) rotate(-2deg)}
-.uptoast.on{animation:tin .32s var(--ez) forwards}.uptoast.off{animation:tout .25s ease-in forwards}
+.uptoast{position:fixed;left:14px;right:14px;bottom:110px;z-index:65;max-width:532px;margin:0 auto;background:var(--ink);color:var(--paper);padding:10px 12px 9px 16px;display:flex;align-items:center;gap:10px;box-shadow:4px 4px 0 var(--m1);border-radius:10px;opacity:0;pointer-events:none;transform:translateY(140%) rotate(-2deg)}
+.uptoast.on{animation:tin .32s var(--ez) forwards;pointer-events:auto;cursor:pointer}.uptoast.off{animation:tout .25s ease-in forwards}
 @keyframes tin{from{transform:translateY(140%) rotate(-2deg);opacity:0}to{transform:rotate(-1deg);opacity:1}}
 @keyframes tout{from{transform:rotate(-1deg);opacity:1}to{transform:translateY(60%) rotate(-1deg);opacity:0}}
 .uptoast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,var(--ac) 0 5px,transparent 5px 10px)}
@@ -467,7 +467,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <div class="thg si" style="--i:2" id="thg"></div>
     <p class="tnote si" style="--i:3">押すとすぐ全体の色が変わります。予定の色は変わりません。</p>
     <section class="bk si" style="--i:4" aria-label="バックアップ">
-      <p class="eb">DATA — 02</p>
+      <p class="eb">DATA — 02<span id="appVer" style="float:right;letter-spacing:.12em"></span></p>
       <h3>BACKUP / RESTORE</h3>
       <div class="bk-st" id="bkSt"><span class="lamp"></span><span id="bkStT">まだバックアップしていません</span><em id="bkCnt"></em></div>
       <div class="bk-row">
@@ -1328,28 +1328,34 @@ setInterval(()=>{if(!drag&&!rs)render()},60000);
 /* ---- Androidアプリ: ステータスバーと戻るボタン ---- */
 const APP_VERSION='__APP_VERSION__';
 const VERSION_URL='https://github.com/punimango/-ToDo/releases/latest/download/version.json';
-let upBusy=false,toastT=0;
-function showUpToast(){const t=$('#uptoast');clearTimeout(toastT);t.className='uptoast';void t.offsetWidth;t.className='uptoast on';buzz(10);toastT=setTimeout(()=>t.className='uptoast off',3500)}
-async function checkUpdate(){
+let upBusy=false,toastT=0,upReady=null;
+function showUpToast(title,msg,ms=3500){const t=$('#uptoast');if(title)t.querySelector('b').textContent=title;if(msg)t.querySelector('span').textContent=msg;clearTimeout(toastT);t.className='uptoast';void t.offsetWidth;t.className='uptoast on';buzz(10);toastT=setTimeout(()=>t.className='uptoast off',ms)}
+async function checkUpdate(manual){
   const UP=NP&&NP.CapacitorUpdater;
   if(upBusy||!UP||!NP.CapacitorHttp)return;upBusy=true;
+  const say=(t,m)=>{if(manual)showUpToast(t,m)};
   try{
-    const r=await NP.CapacitorHttp.get({url:VERSION_URL+'?t='+Date.now(),responseType:'json'});
-    const v=typeof r.data==='string'?JSON.parse(r.data):r.data;
-    if(!v||!v.version||!v.url)return;
+    const r=await NP.CapacitorHttp.get({url:VERSION_URL+'?t='+Date.now(),responseType:'text',headers:{'Cache-Control':'no-cache'}});
+    let v=r.data;
+    if(typeof v==='string'){try{v=JSON.parse(v)}catch(e){v=JSON.parse(atob(v))}}
+    if(!v||!v.version||!v.url){say('CHECK FAILED','版の情報が読めませんでした');return}
     const nv=Number(v.version),cv=Number(APP_VERSION);
-    if(!isNaN(cv)&&nv<=cv)return;
-    let pend=null;try{pend=localStorage.getItem('punitodo-pending')}catch(e){}
-    if(pend===String(v.version))return;
-    const b=await UP.download({url:v.url,version:String(v.version)});
+    if(!isNaN(cv)&&nv<=cv){say('UP TO DATE','最新の版です(v'+APP_VERSION+')');return}
+    // 受け取り済みなら使い回す。なければ受け取る
+    let b=null;
+    try{const l=await UP.list();b=(l&&l.bundles||[]).find(x=>String(x.version)===String(v.version)&&x.status!=='error'&&x.status!=='deleted')||null}catch(e){}
+    if(!b)b=await UP.download({url:v.url,version:String(v.version)});
     await UP.next({id:b.id});
+    upReady=b.id;
     try{localStorage.setItem('punitodo-pending',String(v.version))}catch(e){}
-    showUpToast();
-  }catch(e){}finally{upBusy=false}
+    showUpToast('UPDATE READY','新しい版(v'+v.version+')を受け取りました。タップですぐ切り替え',6000);
+  }catch(e){say('CHECK FAILED',String(e&&e.message||e).slice(0,60))}finally{upBusy=false}
 }
+$('#uptoast').addEventListener('click',()=>{if(upReady&&NP&&NP.CapacitorUpdater){try{NP.CapacitorUpdater.set({id:upReady})}catch(e){}}});
 if(NP){
   try{NP.CapacitorUpdater&&NP.CapacitorUpdater.notifyAppReady()}catch(e){}
   setTimeout(checkUpdate,1500);
+  try{const av=$('#appVer');av.textContent='APP v'+APP_VERSION;av.addEventListener('click',()=>checkUpdate(true))}catch(e){}
   try{NP.App&&NP.App.addListener('resume',()=>setTimeout(checkUpdate,800))}catch(e){}
   try{NP.StatusBar&&NP.StatusBar.setOverlaysWebView({overlay:false});NP.StatusBar&&NP.StatusBar.setBackgroundColor({color:'#0D0D0D'});NP.StatusBar&&NP.StatusBar.setStyle({style:'DARK'})}catch(e){}
   try{NP.App&&NP.App.addListener('backButton',()=>{
