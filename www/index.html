@@ -1355,6 +1355,10 @@ async function checkUpdate(manual){
 $('#uptoast').addEventListener('click',()=>{if(upReady&&NP&&NP.CapacitorUpdater){try{NP.CapacitorUpdater.set({id:upReady})}catch(e){}}});
 if(NP){
   try{NP.CapacitorUpdater&&NP.CapacitorUpdater.notifyAppReady()}catch(e){}
+  // 受け取り済みの新しい版があれば、起動直後にすぐ切り替える(裏に回したときの切替に頼らない)
+  (async()=>{try{const UP=NP.CapacitorUpdater;if(!UP)return;const l=await UP.list();const cv=Number(APP_VERSION);
+    const nb=(l&&l.bundles||[]).filter(x=>!['error','deleted','downloading','deleting'].includes(x.status)&&Number(x.version)>cv).sort((a,b)=>Number(b.version)-Number(a.version))[0];
+    if(nb)await UP.set({id:nb.id})}catch(e){}})();
   setTimeout(checkUpdate,1500);
   try{const av=$('#appVer');av.textContent='APP v'+APP_VERSION;av.addEventListener('click',()=>checkUpdate(true))}catch(e){}
   try{NP.App&&NP.App.addListener('resume',()=>setTimeout(checkUpdate,800))}catch(e){}

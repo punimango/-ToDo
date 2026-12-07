@@ -28,6 +28,9 @@ jobs:
         run: |
           sed -i "s/__APP_VERSION__/${APP_VERSION}/" www/index.html
           node -e "const f='capacitor.config.json',j=require('./'+f);j.plugins.CapacitorUpdater.version=process.env.APP_VERSION;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+          # APKを入れ直したとき、自動アップデートが古い版を捨てて新しいAPKの中身に戻れるよう、毎回versionCodeを上げる
+          sed -i "s/versionCode 1$/versionCode ${APP_VERSION}/; s/versionName \"1.0\"/versionName \"1.${APP_VERSION}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
 
       - name: Copy web app into Android project
         run: npx cap sync android
