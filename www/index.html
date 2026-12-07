@@ -749,6 +749,7 @@ function endResize(){
 }
 function toggle(t,el){
   t.done=!t.done;delete t.sample;save();
+  try{document.dispatchEvent(new CustomEvent('punitodo:toggle',{detail:{id:t.id,done:t.done,dur:t.dur,day:t.day}}))}catch(e){}
   const b=el.querySelector('.ck').getBoundingClientRect();
   render();anim(findEl(t.id),'pop');buzz(t.done?[10,30,10]:8);
   if(t.done){
@@ -1077,6 +1078,19 @@ window.PTBackup={back(){if(view!=='home'){show(view==='cf'&&candLabel!=='UNDONE'
 // 復元直後のお知らせ
 try{const f=LS.getItem(FLASH);if(f){LS.removeItem(FLASH);const o=JSON.parse(f);setTimeout(()=>toast(o.b,o.m),900)}}catch(e){}
 status();
+})();
+</script>
+<script>
+/* ===== 完了の記録(段階0) — 段階4の経験値のために、予定の完了だけを積む。演出はまだ出さない ===== */
+(()=>{
+const KEY='punitodo-xp-v1';
+const read=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.schema===1&&Array.isArray(o.events))return o}catch(e){}return{schema:1,rules:{},events:[],achievements:{}}};
+document.addEventListener('punitodo:toggle',e=>{
+  const d=e.detail||{},o=read();
+  if(d.done)o.events.push({id:Math.random().toString(36).slice(2,10),at:new Date().toISOString(),source:'todo',ref:d.id,base:d.dur||0});
+  else{for(let i=o.events.length-1;i>=0;i--)if(o.events[i].source==='todo'&&o.events[i].ref===d.id){o.events.splice(i,1);break}}
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(er){}
+});
 })();
 </script>
 </body>
