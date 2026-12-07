@@ -1078,7 +1078,7 @@ if(NP){
 .lf .two button.on{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--m1)}
 .lf .two button.on small{color:var(--ac)}
 .lf .two button:active,.lf .kinds button:active,.lf .pills button:active{transform:scale(.95)}
-.lf .kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lf .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .lf .kinds button{height:72px;border:2px solid var(--ink);border-radius:12px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;color:var(--ink);transition:transform .1s}
 .lf .kinds button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lf .kinds button small{font-family:var(--fd);font-size:9px;letter-spacing:.1em;color:var(--gray)}
@@ -1186,6 +1186,16 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
 #scUI .pop .acts button{height:42px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--white);font:900 13px var(--fj)}
 #scUI .pop .acts button.on{background:var(--ink);color:var(--paper)}
 #scUI .pop .acts button.go{margin-left:auto;background:var(--grad);border:0;color:var(--on);padding:0 22px}
+.mlb{position:absolute;top:12px;right:116px;z-index:2;width:50px;height:40px;display:grid;place-items:center;background:var(--paper);color:var(--ink);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);transition:transform var(--t-click,.12s) var(--ez),background .15s}
+.mlb:active{transform:scale(.9);background:var(--silver)}
+.mlb svg{transition:transform .2s var(--ez)}.mlb:active svg{transform:rotate(-12deg)}
+.lf .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+.lf .slots button{position:relative;height:58px;border:2px solid var(--ink);border-radius:10px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font:900 14px var(--fj);color:var(--ink);transition:transform .1s}
+.lf .slots button:active{transform:scale(.95)}
+.lf .slots button small{font-family:var(--fd);font-size:12px;color:var(--gray);letter-spacing:.04em}
+.lf .slots button.on{background:var(--grad);color:var(--on);box-shadow:3px 3px 0 var(--ink)}
+.lf .slots button.on small{color:var(--on);opacity:.85}
+.lf .slots button i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-family:var(--fd);font-size:9px;letter-spacing:.14em;background:var(--ink);color:var(--ac);padding:1px 5px}
 .pgoal{margin-top:14px}
 .pgoal h3{margin:0 0 8px}
 .pgoal .goal{display:flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--ink);padding:10px 12px}
@@ -1272,6 +1282,11 @@ let D={schema:1,settings:{proteinTarget:60},subjects:{'国語':['古文','現代
   try{const o=JSON.parse(s);if(o&&o.schema===1&&Array.isArray(o.habits)&&Array.isArray(o.logs)){D=Object.assign(D,o);return}throw 0}
   catch(e){try{localStorage.setItem(KEY+'-broken-'+Date.now(),s)}catch(_){}}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+// 食事は習慣タスクではなく「食事ボタン」で記録する(朝・昼・間食・夜)
+const SL=[['am','朝','MORNING'],['noon','昼','LUNCH'],['snack','間食','SNACK'],['pm','夜','DINNER']];
+const slotAt=d=>{const h=d.getHours();return h<10?'am':h<15?'noon':h<18?'snack':'pm'};
+(()=>{let ch=false;D.habits.forEach(h=>{if(h.kind==='meal'&&!h.archived){h.archived=true;ch=true}});
+  D.logs.forEach(l=>{if(l.kind==='meal'&&!l.slot){l.slot=l.at?slotAt(new Date(l.at)):'pm';ch=true}});if(ch)save()})();
 const hname=h=>h.kind==='study'?(h.subject||'勉強'):K[h.kind].jp;
 
 /* ---- 毎日の習慣タスク(トレイに出す) ---- */
@@ -1279,10 +1294,10 @@ function ensureToday(){
   if(!window.PTTasks)return;
   const t=today(),wd=new Date().getDay(),all=PTTasks.all();
   // 前の日のまま残った、カレンダーに置いていない習慣タスクは片付ける(記録は別に残っている)
-  const old=all.filter(z=>z.hab&&z.hab.date<t&&!z.day).map(z=>z.id);
+  const old=all.filter(z=>z.hab&&((z.hab.date<t&&!z.day)||(z.hab.kind==='meal'&&!z.done))).map(z=>z.id);
   if(old.length)PTTasks.remove(old);
   for(const h of D.habits){
-    if(h.archived||!h.days.includes(wd))continue;
+    if(h.archived||h.kind==='meal'||!h.days.includes(wd))continue;
     if(D.skips&&D.skips[h.id+'|'+t])continue;
     if(PTTasks.all().some(z=>z.hab&&z.hab.hid===h.id&&(z.hab.date===t||z.day===t)))continue;
     PTTasks.add({title:hname(h),cat:'lemon',dur:h.kind==='work'?180:h.kind==='study'?60:30,hab:{hid:h.id,kind:h.kind,date:t}});
@@ -1291,7 +1306,7 @@ function ensureToday(){
 
 /* ---- ADD ---- */
 let at='one',ak='study',aSub='英語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
-$('#laKind').innerHTML=KS.map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
+$('#laKind').innerHTML=KS.filter(k=>k!=='meal').map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
 $('#laDays').innerHTML=DW.split('').map((d,i)=>`<button type="button" data-d="${i}">${d}</button>`).join('');
 const TIPS={study:'トレイには科目名で出ます。完了するとき、カレンダーに置いた時間がその科目の勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
 function paintAdd(){
@@ -1365,8 +1380,18 @@ function addFood(x){const i=foods.findIndex(f=>x.code?f.code===x.code:(!f.code&&
   if(i>=0){const f=foods[i],u=unit(f);f.n=(f.n||1)+1;f.pu=u.pu;f.ku=u.ku;f.p=r1(u.pu*f.n);f.k=Math.round(u.ku*f.n);return f}
   const f={name:x.name,p:r1(+x.p||0),k:Math.round(+x.k||0),pu:+x.p||0,ku:+x.k||0,n:1,snack:!!x.snack};if(x.code)f.code=x.code;foods.push(f);return f}
 const lastLog=(kind,f)=>D.logs.filter(l=>l.kind===kind&&(!f||f(l))).sort((a,b)=>(a.date+a.at)<(b.date+b.at)?1:-1)[0];
+function mealLog(slot){return D.logs.find(l=>l.kind==='meal'&&l.date===cur.date&&l.slot===slot)}
+function persistMeal(){if(!cur||cur.kind!=='meal'||!cur.slot)return;const o=mealLog(cur.slot);
+  D.logs=D.logs.filter(l=>l!==o);if(foods.length)D.logs.push({id:o?o.id:uid(),kind:'meal',habitId:null,taskId:null,date:cur.date,slot:cur.slot,at:o?o.at:new Date().toISOString(),foods:foods.map(f=>({...f}))});save()}
+function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false};arm=-1}
+function openMeal(){const n=new Date();editOnly=true;scanErr='';
+  cur={kind:'meal',date:today(),now:slotAt(n),task:null,h:{}};loadSlot(cur.now);
+  $('#ldE').textContent=`MEAL — ${n.getMonth()+1}/${n.getDate()} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()]}`;$('#ldT').textContent='食事の記録';
+  $('#ldOk').hidden=true;$('#ldNo').textContent='閉じる';$('#ldNo').classList.remove('del');
+  body();$('#lfDone').classList.add('show');openedAt=Date.now();buzz(8)}
 function openDone(d,only){
-  editOnly=!!only;
+  if(d.hab&&d.hab.kind==='meal'){openMeal();return}
+  editOnly=!!only;$('#ldOk').hidden=false;$('#ldNo').classList.add('del');
   const h=D.habits.find(x=>x.id===d.hab.hid)||{kind:d.hab.kind,subject:'',topic:''};
   cur={task:d,h,kind:d.hab.kind,date:d.day||d.hab.date};
   $('#ldE').textContent=(editOnly?'EDIT — ':'DONE — ')+K[cur.kind].en;
@@ -1386,17 +1411,20 @@ function body(){const k=cur.kind,t=cur.task;let h='';
     h=`<label>EXERCISE / 種目(押すとセットを足す)</label><div class="pills" id="ldEx">${ex.map(e=>`<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}${adding==='ex'?'<input id="ldNew" placeholder="種目名" maxlength="14">':'<button type="button" class="nw" data-newex>＋ 種目</button>'}</div>
     <div class="sets">${sets.map((s,i)=>`<div class="set"><span>${esc(s.ex)}</span><div class="nb"><button type="button" data-w="${i}" data-d="-2.5">−</button><b>${s.w}<em>kg</em></b><button type="button" data-w="${i}" data-d="2.5">+</button></div><div class="nb"><button type="button" data-r="${i}" data-d="-1">−</button><b>${s.r}<em>回</em></b><button type="button" data-r="${i}" data-d="1">+</button></div><button type="button" data-rm="${i}" aria-label="このセットを消す">×</button></div>`).join('')}</div>
     ${sets.length?`<button type="button" class="addset" data-dup>＋ 同じ種目でもう1セット</button>`:''}`}
-  else{const tot=foods.reduce((a,f)=>a+(+f.p||0),0),kc=foods.reduce((a,f)=>a+(+f.k||0),0),tg=D.settings.proteinTarget||0;
+  else{persistMeal();const sp=sl=>{const l=sl===cur.slot?{foods}:mealLog(sl);return l?l.foods.reduce((a,f)=>a+(+f.p||0),0):null};
+    const day=D.logs.filter(l=>l.kind==='meal'&&l.date===cur.date).flatMap(l=>l.foods||[]);
+    const tot=day.reduce((a,f)=>a+(+f.p||0),0),kc=day.reduce((a,f)=>a+(+f.k||0),0),tg=D.settings.proteinTarget||0,S=SL.find(x=>x[0]===cur.slot);
     const fav=D.foods.slice(-8).reverse();
-    h=`${SC?`<button type="button" class="scanb" id="fxScan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>バーコードを読む</button>${scanErr?`<p class="err">${esc(scanErr)}</p>`:''}`:''}
-    <label>TODAY / 今日</label>
+    h=`<div class="slots">${SL.map(([k,j])=>{const v=sp(k);return`<button type="button" data-slot="${k}" class="${k===cur.slot?'on':''}">${k===cur.now?'<i>NOW</i>':''}${j}<small>${v==null||!foods.length&&k===cur.slot?'—':'P '+r1(v)+'g'}</small></button>`}).join('')}</div>
+    ${SC?`<button type="button" class="scanb" id="fxScan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>バーコードを読む</button>${scanErr?`<p class="err">${esc(scanErr)}</p>`:''}`:''}
+    <label>${S[2]} / ${S[1]}</label>
     <div class="food">${foods.map((f,i)=>`<div data-sn="${i}">${f.snack?'<i>SNACK</i>':''}${esc(f.name)}${(f.n||1)>1?`<em>×${f.n}</em>`:''}<span>P ${r1(+f.p||0)}g${f.k?`<small>${Math.round(f.k)}kcal</small>`:''}</span><button type="button" data-fd="${i}" class="${arm===i?'arm':''}" aria-label="消す">${arm===i?'消す':'×'}</button></div>`).join('')||`<p class="tip" style="margin:0">まだありません。${SC?'バーコードを読むか、':''}下から選んでください</p>`}</div>
     ${foods.length?'<p class="note">行をタップでお菓子のON/OFF。×を2回で消す</p>':''}
     <label>QUICK / ${SC?'バーコードがない物':'よく食べるもの'}</label>
     <div class="pills">${fav.map((f,i)=>`<button type="button" data-fav="${D.foods.length-1-i}">${esc(f.name)}</button>`).join('')}<button type="button" class="man${fx.open?' on':''}" id="fxMan">＋手で入れる</button></div>
     ${fx.open?`<div class="fin"><input id="fxN" placeholder="名前(例: 卵)" value="${esc(fx.name)}" maxlength="24"><input id="fxP" type="number" inputmode="decimal" placeholder="P g" value="${esc(fx.p)}"></div>
     <div class="fin2"><button type="button" id="fxS" class="${fx.snack?'on':''}">お菓子</button><button type="button" class="go" id="fxGo">足す</button></div>`:''}
-    <div class="tot${tg?'':' one'}">${tg?`<div class="pbar"><p>PROTEIN<b>${r1(tot)} / ${tg}g</b></p><div><i style="width:${Math.min(100,tot/tg*100)}%"></i></div></div>`:''}<div class="k"><small>ENERGY</small><b>${Math.round(kc)}<em>kcal</em></b></div></div>`}
+    <div class="tot${tg?'':' one'}">${tg?`<div class="pbar"><p>${cur.slot?'TODAY':'PROTEIN'}<b>${r1(tot)} / ${tg}g</b></p><div><i style="width:${Math.min(100,tot/tg*100)}%"></i></div></div>`:''}<div class="k"><small>ENERGY</small><b>${Math.round(kc)}<em>kcal</em></b></div></div>`}
   $('#ldB').innerHTML=h;
   const n=$('#ldNew');if(n){n.focus();const go=()=>{const v=n.value.trim();adding=null;if(v){if(!D.exercises.includes(v))D.exercises.push(v);save();sets.push({ex:v,w:20,r:10})}body()};n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});n.addEventListener('blur',go)}
 }
@@ -1413,6 +1441,7 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.rm){sets.splice(+b.dataset.rm,1);body();buzz(8);return}
   if(b.dataset.dup!=null){const l=sets[sets.length-1];sets.push({...l});body();buzz(8);return}
   if(b.id==='fxS'){fx.snack=!fx.snack;b.classList.toggle('on',fx.snack);buzz(6);return}
+  if(b.dataset.slot){if(b.dataset.slot!==cur.slot){persistMeal();loadSlot(b.dataset.slot);body();buzz(6)}return}
   if(b.id==='fxScan'){scanStart();return}
   if(b.id==='fxMan'){fx.open=!fx.open;body();buzz(6);if(fx.open)setTimeout(()=>{const n=$('#fxN');n&&n.focus()},60);return}
   if(b.id==='fxGo'){if(!fx.name.trim()){anim($('#fxN'));buzz(20);return}const f={name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack};addFood(f);
@@ -1421,8 +1450,8 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.fd!=null){const i=+b.dataset.fd;if(arm===i){foods.splice(i,1);arm=-1;buzz(12)}else{arm=i;clearTimeout(armT);armT=setTimeout(()=>{if(arm===i){arm=-1;if($('#lfDone').classList.contains('show'))body()}},2500);buzz(6)}body()}
 });
 const closeDone=()=>{$('#lfDone').classList.remove('show');adding=null};
-$('#ldNo').addEventListener('click',()=>{const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
-$('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
+$('#ldNo').addEventListener('click',()=>{if(cur.kind==='meal'&&!cur.task){if(fx.open&&fx.name.trim())addFood({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
+$('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){if(!cur.task){$('#ldNo').click();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
 $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
   const L={id:uid(),kind:k,habitId:cur.h.id||null,taskId:t.id,date:cur.date,at:new Date().toISOString()};
   if(k==='study'){if(!val){anim($('#ldV'));buzz(20);return}Object.assign(L,{minutes:val,subject:cur.h.subject||''})}
@@ -1461,7 +1490,7 @@ function tray(nw){const l=scSess.map(c=>foods.find(f=>f.code===c)).filter(Boolea
   $('#scL').innerHTML=l.map(f=>`<div class="row${f.code===nw?' nw':''}">${f.snack?'<i>SNACK</i>':''}${esc(f.name)}${(f.n||1)>1?`<em>×${f.n}</em>`:''}<span>P ${r1(f.p)}g${f.k?` · ${Math.round(f.k)}kcal`:''}</span></div>`).join('')||'<p class="none">読んだ物がここに溜まります</p>'}
 function flash(t){const f=$('#scFl');f.textContent=t;f.classList.add('on');clearTimeout(scFlT);scFlT=setTimeout(()=>f.classList.remove('on'),1500)}
 function scAdd(code){const c=D.codes[code];const f=addFood({name:c.name,p:c.p,k:c.k,snack:c.snack,code});
-  scSess=[code,...scSess.filter(x=>x!==code)];tray(code);flash(`＋ ${f.name}${f.n>1?' ×'+f.n:''}`);buzz(12);save()}
+  scSess=[code,...scSess.filter(x=>x!==code)];tray(code);flash(`＋ ${f.name}${f.n>1?' ×'+f.n:''}`);buzz(12);persistMeal();save()}
 function onCode(code){if(scBusy||$('#scUI').hidden)return;const now=Date.now(),l=scLast[code];scLast[code]=now;if(l&&now-l<2500)return;
   if(D.codes[code]){scAdd(code);return}
   scBusy=true;$('#scMsg').textContent='調べています…';lookup(code).then(r=>{$('#scMsg').textContent='バーコードを枠に入れてください';
@@ -1497,6 +1526,11 @@ function popMiss(code,r){const pp=$('#scPop');let sn=!!r.snack;
   $('#spOk').onclick=()=>{const n=$('#spN').value.trim();if(!n){anim($('#spN'));buzz(20);return}
     D.codes[code]={name:n,p:r1(+$('#spP').value||0),k:0,snack:sn};popEnd(code);scAdd(code)};
   $('#spNo').onclick=()=>{popEnd(code);buzz(6)}}
+
+/* ---- 食事ボタン(ヘッダー、日付の矢印の左) ---- */
+(()=>{const c=document.querySelector('header .ctl');if(!c)return;const b=document.createElement('button');b.className='mlb';b.id='mealBtn';b.type='button';b.setAttribute('aria-label','食事を記録');
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3 12h18c0 5-4 8.5-9 8.5S3 17 3 12z"/><path d="M12 9.5L19.5 3M8.5 9L15 2.5"/></svg>';
+  c.parentNode.insertBefore(b,c);b.addEventListener('click',openMeal)})();
 
 /* ---- R3: 設定シートに たんぱく質の目標 ---- */
 (()=>{const bk=document.querySelector('#bkHome section.bk');if(!bk)return;
@@ -1601,6 +1635,9 @@ const IC={study:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5v13c-2-1-5-1-8
 const EN={study:'STUDY',train:'TRAIN',meal:'MEAL',weight:'WEIGHT',work:'WORK'};
 const D=()=>window.PTLife?PTLife.data():{logs:[],habits:[],settings:{}};
 const logs=(kind,from,to)=>D().logs.filter(l=>(!kind||l.kind===kind)&&(!from||l.date>=from)&&(!to||l.date<=to));
+// やったこと: 食事はその日まとめて1件(朝・昼…を合算)
+const acts=(from,to)=>{const out=[],m={};logs(null,from,to).forEach(l=>{if(l.kind!=='meal'){out.push(l);return}
+  if(!m[l.date]){m[l.date]={...l,foods:[]};out.push(m[l.date])}m[l.date].foods=m[l.date].foods.concat(l.foods||[]);if(l.at>m[l.date].at)m[l.date].at=l.at});return out};
 const head=(k,en,jp,right)=>`<div class="h"><svg class="ico" viewBox="0 0 24 24">${IC[k]}</svg><small>${en}</small><b>${jp}</b><em>${right||''}</em></div>`;
 const hm=m=>m>=60?r1(m/60)+'h':m+'分';
 const sign=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'±0';
@@ -1619,11 +1656,11 @@ function bars(vals,{h=70,target=null,hi=-1,cls=null}={}){
   s+=`<line x1="0" x2="${W}" y1="${h-.5}" y2="${h-.5}" stroke="var(--ink)" stroke-width="1"/></svg>`;return s}
 function grow(){
   const t=today(),nd=gr*7,from=addD(t,-(nd-1)),L=D().logs,has=k=>L.some(l=>l.kind===k)||D().habits.some(h=>h.kind===k&&!h.archived);
-  const d30=new Set(logs(null,addD(t,-29),t).map(l=>l.date));$('#g2Big').textContent=d30.size;
+  const d30=new Set(acts(addD(t,-29),t).map(l=>l.date));$('#g2Big').textContent=d30.size;
   if(!L.length&&!D().habits.length){$('#g2L').innerHTML='<p class="empty">まだ記録がありません。<br>TODOの「＋ ADD」で習慣を作って、完了すると<br>ここに伸び方が出ます</p>';return}
   let h='';
   // 続けた日(ヒートマップ)
-  const cnt={};logs(null,from,t).forEach(l=>{cnt[l.date]=(cnt[l.date]||0)+1});
+  const cnt={};acts(from,t).forEach(l=>{cnt[l.date]=(cnt[l.date]||0)+1});
   const start=monday(from);let cells='';
   for(let k=start;k<=addD(monday(t),6);k=addD(k,1)){const n=cnt[k]||0;cells+=`<i class="${k>t?'fu':k<from?'fu':n>=3?'l3':n===2?'l2':n===1?'l1':''}${k===t?' td':''}" title="${k} ${n}件"></i>`}
   h+=`<div class="gc">${head('all','CONSISTENCY','続けた日',`直近${gr}週で ${new Set(logs(null,from,t).map(l=>l.date)).size}日`)}<div class="hm" style="grid-template-columns:repeat(${Math.round((pd(addD(monday(t),6))-pd(start))/864e5/7)+1},1fr)">${cells}</div><div class="lg"><span><i style="background:var(--paper2)"></i>なし</span><span><i style="background:color-mix(in srgb,var(--m1) 30%,var(--paper))"></i>1つ</span><span><i style="background:var(--m1)"></i>3つ以上</span></div></div>`;
@@ -1667,7 +1704,7 @@ function grow(){
         <div class="v"><b>${pr.w}</b><span>kg × ${pr.r} 自己ベスト</span>${isNew?'<i>NEW BEST</i>':''}</div>${ses.length?svg:'<p class="none">この期間の記録はありません</p>'}<div class="lg"><span><i class="ln"></i>その日いちばん重いセット</span><span><i class="pr"></i>自己ベスト更新</span></div></div>`}}
   // たんぱく質: 日ごと(最大28日)と目標線
   if(has('meal')){const n=Math.min(nd,28),days=[];for(let i=n-1;i>=0;i--)days.push(addD(t,-i));
-    const ml={},mk={};logs('meal',days[0]).forEach(l=>{ml[l.date]=(l.foods||[]).reduce((a,f)=>a+(+f.p||0),0);mk[l.date]=(l.foods||[]).reduce((a,f)=>a+(+f.k||0),0)});
+    const ml={},mk={};logs('meal',days[0]).forEach(l=>{ml[l.date]=(ml[l.date]||0)+(l.foods||[]).reduce((a,f)=>a+(+f.p||0),0);mk[l.date]=(mk[l.date]||0)+(l.foods||[]).reduce((a,f)=>a+(+f.k||0),0)});
     const kd=days.filter(k=>mk[k]>0),kav=kd.length?Math.round(kd.reduce((a,k)=>a+mk[k],0)/kd.length):0;
     const vals=days.map(k=>ml[k]||0),tg=+(D().settings.proteinTarget||0),rec=days.filter(k=>ml[k]!=null),hit=rec.filter(k=>tg&&ml[k]>=tg).length;
     const sn=logs('meal',monday(t)).reduce((a,l)=>a+(l.foods||[]).filter(f=>f.snack).reduce((b,f)=>b+(f.n||1),0),0),avg=rec.length?r1(rec.reduce((a,k)=>a+ml[k],0)/rec.length):0;
@@ -1685,7 +1722,7 @@ $('#g2L').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(
 let lr='w';
 function range(off){const t=today();if(lr==='w'){const m=addD(monday(t),-7*off);return[m,addD(m,6)]}
   const d=new Date();const a=new Date(d.getFullYear(),d.getMonth()-off,1),b=new Date(d.getFullYear(),d.getMonth()-off+1,0);return[dk(a),dk(b)]}
-function stats(a,b){const L=logs(null,a,b),k=x=>L.filter(l=>l.kind===x);
+function stats(a,b){const L=acts(a,b),k=x=>L.filter(l=>l.kind===x);
   const meal=k('meal'),pd_=meal.map(l=>(l.foods||[]).reduce((s,f)=>s+(+f.p||0),0));
   const wl=logs('weight').sort((x,y)=>x.date<y.date?-1:1);let tr=null;const trend={};if(wl.length){const byd={};wl.forEach(l=>byd[l.date]=l.kg);for(let q=wl[0].date;q<=b&&q<=today();q=addD(q,1)){if(byd[q]!=null)tr=tr==null?byd[q]:tr+0.1*(byd[q]-tr);trend[q]=tr}}
   const tEnd=trend[b>today()?today():b],tSt=trend[addD(a,-1)];
@@ -1708,7 +1745,7 @@ function log(){
     <p>勉強<b>${r1(c.study)}h${df(c.study,p.study,v=>sign(r1(v)))}</b></p><p>筋トレ<b>${c.train}回${df(c.train,p.train,v=>sign(v))}</b></p><p>バイト<b>${r1(c.work)}h${df(c.work,p.work,v=>sign(r1(v)))}</b></p>
     <p>たんぱく質<b>${c.prot==null?'—':Math.round(c.prot)+'g'}<em>1日平均</em></b></p><p>体重(傾向)<b>${c.wt==null?'—':sign(r1(c.wt))+'kg'}</b></p><p>単発タスク<b>${c.single}件${df(c.single,p.single,v=>sign(v))}</b></p></div></div>`;
   const tasks=window.PTTasks?PTTasks.all():[],done=D().done||{},by={};
-  logs(null,a,b).forEach(l=>{(by[l.date]=by[l.date]||[]).push({k:l.kind,t:item(l),at:l.at})});
+  acts(a,b).forEach(l=>{(by[l.date]=by[l.date]||[]).push({k:l.kind,t:item(l),at:l.at})});
   Object.keys(done).forEach(id=>{const d=done[id];if(d<a||d>b)return;const t=tasks.find(z=>z.id===id);if(!t||t.hab)return;(by[d]=by[d]||[]).push({k:null,t:[t.title,''],at:''})});
   const days=Object.keys(by).sort().reverse();
   h+=days.length?days.map(k=>{const d=pd(k),it=by[k];return`<div class="dd"><h5>${d.getMonth()+1}/${d.getDate()}<span>${WE[d.getDay()]} · ${DW[d.getDay()]}曜</span><em>${it.length} DONE</em></h5><ul>${it.map(x=>`<li>${x.k?`<span class="htg">${EN[x.k]}</span>`:''}${esc(x.t[0])}<small>${esc(x.t[1])}</small></li>`).join('')}</ul></div>`}).join('')
