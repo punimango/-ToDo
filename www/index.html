@@ -1152,7 +1152,6 @@ if(NP){
       <div class="kinds" id="laKind"></div>
       <div id="laStudy">
         <label>SUBJECT / 科目</label><div class="pills" id="laSub"></div>
-        <label>TOPIC / 内容</label><div class="pills" id="laTop"></div>
       </div>
       <label>DAYS / 曜日</label>
       <div class="seg d7" id="laDays"></div>
@@ -1199,7 +1198,7 @@ let D={schema:1,settings:{proteinTarget:60},subjects:{'国語':['古文','現代
   try{const o=JSON.parse(s);if(o&&o.schema===1&&Array.isArray(o.habits)&&Array.isArray(o.logs)){D=Object.assign(D,o);return}throw 0}
   catch(e){try{localStorage.setItem(KEY+'-broken-'+Date.now(),s)}catch(_){}}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const hname=h=>h.kind==='study'?[h.subject,h.topic].filter(Boolean).join(' · ')||'勉強':K[h.kind].jp;
+const hname=h=>h.kind==='study'?(h.subject||'勉強'):K[h.kind].jp;
 
 /* ---- 毎日の習慣タスク(トレイに出す) ---- */
 function ensureToday(){
@@ -1217,10 +1216,10 @@ function ensureToday(){
 }
 
 /* ---- ADD ---- */
-let at='one',ak='study',aSub='英語',aTop='英単語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
+let at='one',ak='study',aSub='英語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
 $('#laKind').innerHTML=KS.map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
 $('#laDays').innerHTML=DW.split('').map((d,i)=>`<button type="button" data-d="${i}">${d}</button>`).join('');
-const TIPS={study:'完了するとき、カレンダーに置いた時間が勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
+const TIPS={study:'トレイには科目名で出ます。完了するとき、カレンダーに置いた時間がその科目の勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
 function paintAdd(){
   const ed=mode==='edit';
   $('#laE').textContent=ed?'EDIT':mode==='slot'?'ADD — TIME':'ADD';
@@ -1239,8 +1238,6 @@ function paintAdd(){
   $('#laStudy').hidden=ak!=='study';
   const subs=Object.keys(D.subjects);
   $('#laSub').innerHTML=subs.map(s=>`<button type="button" data-sub="${esc(s)}" class="${s===aSub?'on':''}">${esc(s)}</button>`).join('')+(adding==='sub'?'<input id="laNew" placeholder="科目名" maxlength="12">':'<button type="button" class="nw" data-new="sub">＋ 科目</button>');
-  const tops=D.subjects[aSub]||[];
-  $('#laTop').innerHTML=(aSub?tops.map(s=>`<button type="button" data-top="${esc(s)}" class="${s===aTop?'on':''}">${esc(s)}</button>`).join('')+(adding==='top'?'<input id="laNew" placeholder="内容" maxlength="12">':'<button type="button" class="nw" data-new="top">＋ 内容</button>'):'');
   document.querySelectorAll('#laDays button').forEach(b=>b.classList.toggle('on',aDays.includes(+b.dataset.d)));
   $('#laTip').textContent=TIPS[ak];
   const live=D.habits.filter(h=>!h.archived);
@@ -1249,15 +1246,14 @@ function paintAdd(){
   const n=$('#laNew');if(n){n.focus();n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitNew()}});n.addEventListener('blur',commitNew)}
 }
 function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();const kind=adding;adding=null;
-  if(v){if(kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;aTop=''}else{const l=D.subjects[aSub]||(D.subjects[aSub]=[]);if(!l.includes(v))l.push(v);aTop=v}save()}
+  if(v&&kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;save()}
   paintAdd()}
 function openAdd(m,t,sl){mode=m||'add';edT=t||null;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(!(edT&&edT.hab))setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
   else if(b.dataset.k){ak=b.dataset.k;aDays=ak==='work'?[]:ak==='train'?[1,3,5]:[0,1,2,3,4,5,6];paintAdd();buzz(6)}
-  else if(b.dataset.sub!=null){aSub=b.dataset.sub===aSub?'':b.dataset.sub;aTop='';paintAdd();buzz(6)}
-  else if(b.dataset.top!=null){aTop=b.dataset.top===aTop?'':b.dataset.top;paintAdd();buzz(6)}
+  else if(b.dataset.sub!=null){aSub=b.dataset.sub;paintAdd();buzz(6)}
   else if(b.dataset.new){adding=b.dataset.new;paintAdd()}
   else if(b.dataset.d){const d=+b.dataset.d;aDays=aDays.includes(d)?aDays.filter(x=>x!==d):[...aDays,d].sort();paintAdd();buzz(6)}
   else if(b.dataset.stop){const id=b.dataset.stop;if(delId!==id){delId=id;paintAdd();buzz(8);return}
@@ -1274,7 +1270,8 @@ $('#laOk').addEventListener('click',()=>{
     if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
     PTTasks.add({title:v,cat:'mint',day:null,start:0,dur:60})}
   else{if(!aDays.length){$('#laTip').textContent='曜日を1つ以上えらんでください';buzz(20);anim($('#laDays'));return}
-    D.habits.push({id:uid(),kind:ak,subject:ak==='study'?aSub:'',topic:ak==='study'?aTop:'',days:aDays.slice(),createdAt:new Date().toISOString(),archived:false});save();ensureToday()}
+    if(ak==='study'&&!aSub){$('#laTip').textContent='科目をえらんでください';buzz(20);anim($('#laSub'));return}
+    D.habits.push({id:uid(),kind:ak,subject:ak==='study'?aSub:'',topic:'',days:aDays.slice(),createdAt:new Date().toISOString(),archived:false});save();ensureToday()}
   $('#lfAdd').classList.remove('show');buzz([10,30,10]);
 });
 $('#laDel').addEventListener('click',()=>{if(!delSure){delSure=true;paintAdd();buzz(10);return}PTTasks.remove([edT.id]);$('#lfAdd').classList.remove('show');buzz(20)});
@@ -1340,7 +1337,7 @@ $('#ldNo').addEventListener('click',()=>{const id=cur.task.id;closeDone();if(!ed
 $('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
 $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
   const L={id:uid(),kind:k,habitId:cur.h.id||null,taskId:t.id,date:cur.date,at:new Date().toISOString()};
-  if(k==='study'){if(!val){anim($('#ldV'));buzz(20);return}Object.assign(L,{minutes:val,subject:cur.h.subject||'',topic:cur.h.topic||''})}
+  if(k==='study'){if(!val){anim($('#ldV'));buzz(20);return}Object.assign(L,{minutes:val,subject:cur.h.subject||''})}
   else if(k==='work'){if(!val){anim($('#ldV'));buzz(20);return}L.minutes=val}
   else if(k==='weight')L.kg=val;
   else if(k==='train'){if(!sets.length){buzz(20);return}L.sets=sets.map(s=>({ex:s.ex,w:s.w,r:s.r}))}
@@ -1406,6 +1403,11 @@ setTimeout(ensureToday,0);
 .sum p b{display:block;font-family:var(--fd);font-weight:400;font-size:21px;color:var(--paper);line-height:1.1;white-space:nowrap}
 .sum p b em{font-style:normal;font-size:11px;margin-left:3px;color:var(--gray)}
 .sum p b em.up{color:var(--ac)}
+.sbj{margin-top:10px}
+.sbj p{margin:0;display:flex;align-items:baseline;gap:8px}
+.sbj p b{font:900 13px var(--fj)}
+.sbj p span{font-family:var(--fd);font-size:14px}
+.sbj p em{margin-left:auto;font-style:normal;font:700 10.5px var(--fj);color:var(--m1)}
 .dd{background:var(--white);border:2px solid var(--ink);border-radius:11px;padding:8px 11px;margin-bottom:8px}
 .dd h5{margin:0 0 5px;font-family:var(--fd);font-weight:400;font-size:15px;letter-spacing:.04em;display:flex;align-items:baseline;gap:8px}
 .dd h5 span{font:700 10.5px var(--fj);color:var(--gray)}
@@ -1482,12 +1484,16 @@ function grow(){
       if(pts.length)svg+=`<circle cx="${pts[pts.length-1].split(',')[0]}" cy="${pts[pts.length-1].split(',')[1]}" r="5" fill="var(--m1)" stroke="var(--ink)" stroke-width="2"/>`;svg+='</svg>';
       const tn=trend[t],tw=trend[addD(t,-7)],wk=tn!=null&&tw!=null?r1(tn-tw):null,last=byd[ks[ks.length-1]];
       h+=`<div class="gc">${head('weight','WEIGHT','体重',wk==null?'':`傾向 ${sign(wk)}kg/週`)}<div class="v"><b>${r1(tn)}</b><span>kg 傾向</span><i class="n">最新 ${last}kg</i></div>${svg}<div class="lg"><span><i class="dt"></i>毎日の体重</span><span><i class="ln"></i>傾向(ぶれをならした線)</span></div></div>`}}
-  // 勉強: 週ごとの科目別
-  if(has('study')){const ws=weeks(gr),sl=logs('study',ws[0]),tot={};sl.forEach(l=>{const s=l.subject||'その他';tot[s]=(tot[s]||0)+l.minutes});
-    const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,3),COL=['var(--ink)','var(--gray)','var(--silver)','var(--paper2)'],nm=s=>top.includes(s)?s:'その他';
-    const stacks=ws.map(w=>{const e=addD(w,6),g={};sl.filter(l=>l.date>=w&&l.date<=e).forEach(l=>{const k=nm(l.subject||'その他');g[k]=(g[k]||0)+l.minutes/60});return[...top,'その他'].map((k,i)=>[g[k]||0,COL[i]]).filter(x=>x[0])});
-    const vals=stacks.map(s=>s.reduce((a,x)=>a+x[0],0)),now=vals[vals.length-1],el=Math.round((pd(t)-pd(monday(t)))/864e5),pw=addD(monday(t),-7),prev=sl.filter(l=>l.date>=pw&&l.date<=addD(pw,el)).reduce((a,l)=>a+l.minutes,0)/60;
-    h+=`<div class="gc">${head('study','STUDY','勉強',`先週の同じ日まで ${sign(r1(now-prev))}h`)}<div class="v"><b>${r1(now)}</b><span>時間 今週</span><i class="n">${gr}週で ${r1(vals.reduce((a,b)=>a+b,0))}h</i></div>${vals.some(Boolean)?bars(vals,{cls:stacks,hi:vals.length-1}):'<p class="none">完了するとここに週ごとの勉強時間が出ます</p>'}<div class="lg">${top.map((s,i)=>`<span><i style="background:${COL[i]}"></i>${esc(s)}</span>`).join('')}${Object.keys(tot).length>3?'<span><i style="background:var(--paper2);border:1px solid var(--silver)"></i>その他</span>':''}<span>(週ごとの科目別)</span></div></div>`}
+  // 勉強: 科目ごとに1段ずつ(色分けなし。棒は黒、今週だけテーマ色)
+  if(has('study')){const ws=weeks(gr),sl=logs('study',ws[0]),tot={};sl.forEach(l=>{const k=l.subject||'その他';tot[k]=(tot[k]||0)+l.minutes});
+    const subs=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]),el=Math.round((pd(t)-pd(monday(t)))/864e5),pw=addD(monday(t),-7);
+    const wk=(w,f)=>sl.filter(l=>l.date>=w&&l.date<=addD(w,6)&&(!f||f(l))).reduce((a,l)=>a+l.minutes,0)/60;
+    const now=wk(ws[ws.length-1]),prev=sl.filter(l=>l.date>=pw&&l.date<=addD(pw,el)).reduce((a,l)=>a+l.minutes,0)/60;
+    const rows=subs.map(sb=>{const vals=ws.map(w=>wk(w,l=>(l.subject||'その他')===sb)),m=Math.max(...vals,.1),W=300,bw=W/vals.length;
+      let svg=`<svg class="ch" viewBox="0 0 ${W} 24" style="margin-top:2px">`;vals.forEach((v,i)=>{const hh=v?Math.max(1.5,v/m*21):0;if(hh)svg+=`<rect x="${i*bw+bw*.15}" y="${23-hh}" width="${bw*.7}" height="${hh}" fill="${i===vals.length-1?'var(--m1)':'var(--ink)'}"/>`});
+      svg+=`<line x1="0" x2="${W}" y1="23.5" y2="23.5" stroke="var(--silver)"/></svg>`;
+      return`<div class="sbj"><p><b>${esc(sb)}</b><span>${r1(tot[sb]/60)}h</span><em>今週 ${r1(vals[vals.length-1])}h</em></p>${svg}</div>`}).join('');
+    h+=`<div class="gc">${head('study','STUDY','勉強',`先週の同じ日まで ${sign(r1(now-prev))}h`)}<div class="v"><b>${r1(now)}</b><span>時間 今週</span><i class="n">${gr}週で ${r1(Object.values(tot).reduce((a,b)=>a+b,0)/60)}h</i></div>${subs.length?rows:'<p class="none">完了するとここに科目ごとの勉強時間が出ます</p>'}${subs.length?'<div class="lg"><span><i></i>週ごとの時間</span><span><i style="background:var(--m1)"></i>今週</span></div>':''}</div>`}
   // 筋トレ: 種目ごとの重さの推移と自己ベスト
   if(has('train')){const tl=logs('train').sort((a,b)=>a.date<b.date?-1:1),exs=[...new Set(tl.flatMap(l=>l.sets.map(s=>s.ex)))];
     if(!exs.length)h+=`<div class="gc">${head('train','TRAIN','筋トレ')}<p class="none">完了するとここに種目ごとの重さの伸びが出ます</p></div>`;
@@ -1531,7 +1537,7 @@ function stats(a,b){const L=logs(null,a,b),k=x=>L.filter(l=>l.kind===x);
     prot:pd_.length?pd_.reduce((x,y)=>x+y,0)/pd_.length:null,wt:tEnd!=null&&tSt!=null?tEnd-tSt:null,single,n:L.length+single};
 }
 function item(l){
-  if(l.kind==='study')return[[l.subject,l.topic].filter(Boolean).join(' · ')||'勉強',hm(l.minutes)];
+  if(l.kind==='study')return[l.subject||'勉強',hm(l.minutes)];
   if(l.kind==='work')return['バイト',r1(l.minutes/60)+'h'];
   if(l.kind==='weight')return['体重',l.kg+'kg'];
   if(l.kind==='train'){const ex=[...new Set(l.sets.map(s=>s.ex))];const top=l.sets.reduce((a,b)=>b.w>a.w?b:a);return[ex.join('・'),`${top.w}kg×${top.r} ほか${l.sets.length}セット`]}
