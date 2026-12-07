@@ -1347,6 +1347,10 @@ $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
   else{if(fx.name.trim())foods.push({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});L.foods=foods.map(f=>({...f}))}
   D.logs=D.logs.filter(l=>l.taskId!==t.id&&!(k==='meal'&&l.kind==='meal'&&l.date===cur.date));D.logs.push(L);save();closeDone();buzz([10,30,10]);
 });
+// 単発タスクを完了した日(LOG用)。カレンダーに置いたものはその日、トレイで完了したものは完了した日
+document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(d.hab)return;D.done=D.done||{};
+  if(d.done)D.done[d.id]=d.day||today();else delete D.done[d.id];
+  const lim=addD(today(),-400);for(const k in D.done)if(D.done[k]<lim)delete D.done[k];save()});
 document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(!d.hab)return;
   if(d.done)setTimeout(()=>openDone(d),280);
   else{const n=D.logs.length;D.logs=D.logs.filter(l=>l.taskId!==d.id||l.kind==='meal');if(D.logs.length!==n)save()}});
@@ -1361,6 +1365,200 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastK=tod
 setTimeout(ensureToday,0);
 })();
 </script>
+<style id="r2-css">
+/* ===== 作り直しR2: GROW・LOG(既存CSSと分離) ===== */
+.rtab{position:absolute;right:16px;top:14px;display:flex;background:var(--char);border-radius:9px;padding:3px;gap:2px}
+.rtab button{min-width:42px;height:30px;padding:0 8px;border-radius:7px;font:900 12px var(--fj);color:var(--gray);transition:background .15s,color .15s,transform .1s}
+.rtab button.on{background:var(--grad);color:var(--on)}
+.rtab button:active{transform:scale(.94)}
+.gc{background:var(--white);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:11px 12px 10px;margin-bottom:12px}
+.gc .h{display:flex;align-items:center;gap:7px}
+.gc .h svg.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gc .h small{font-family:var(--fd);font-size:10.5px;letter-spacing:.14em;color:var(--gray)}
+.gc .h b{font:900 14px var(--fj)}
+.gc .h em{margin-left:auto;font-style:normal;font:700 10.5px var(--fj);color:var(--gray);text-align:right}
+.gc .v{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;font-family:var(--fd);margin-top:6px;line-height:1}
+.gc .v b{font-weight:400;font-size:32px}
+.gc .v span{font-size:12px;color:var(--gray);letter-spacing:.08em}
+.gc .v i{font-style:normal;margin-left:6px;font-size:12.5px;background:var(--ink);color:var(--ac);padding:2px 7px 1px;border-radius:5px}
+.gc .v i.n{background:var(--paper2);color:var(--steel)}
+.gc .ch{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+.gc .lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:700 10.5px var(--fj);color:var(--gray)}
+.gc .lg span{display:flex;align-items:center;gap:4px}
+.gc .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink)}
+.gc .lg i.ln{height:3px;width:14px;border-radius:0}
+.gc .lg i.dt{border-radius:50%;width:8px;height:8px;background:var(--silver)}
+.gc .lg i.tg{height:0;width:14px;border-top:2px dashed var(--m1);background:none;border-radius:0}
+.gc .lg i.pr{background:var(--m1);transform:rotate(45deg);width:8px;height:8px}
+.gc .pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.gc .pills button{height:30px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--white);font:900 12px var(--fj)}
+.gc .pills button.on{background:var(--ink);color:var(--paper);box-shadow:2px 2px 0 var(--m1)}
+.gc .none{margin:10px 0 2px;font:700 12px var(--fj);color:var(--gray)}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;margin-top:8px}
+.hm i{aspect-ratio:1;border-radius:3px;background:var(--paper2)}
+.hm i.l1{background:color-mix(in srgb,var(--m1) 30%,var(--paper))}.hm i.l2{background:color-mix(in srgb,var(--m1) 62%,var(--paper))}.hm i.l3{background:var(--m1)}
+.hm i.td{box-shadow:0 0 0 2px var(--ink)}
+.hm i.fu{background:transparent}
+.sum{background:var(--ink) var(--noise);color:var(--paper);border-radius:12px;padding:11px 12px;margin-bottom:12px;box-shadow:3px 3px 0 var(--m1)}
+.sum h6{margin:0 0 8px;font-family:var(--fd);font-weight:400;font-size:12px;letter-spacing:.16em;color:var(--ac)}
+.sum div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px}
+.sum p{margin:0;font:700 10.5px var(--fj);color:var(--silver)}
+.sum p b{display:block;font-family:var(--fd);font-weight:400;font-size:21px;color:var(--paper);line-height:1.1;white-space:nowrap}
+.sum p b em{font-style:normal;font-size:11px;margin-left:3px;color:var(--gray)}
+.sum p b em.up{color:var(--ac)}
+.dd{background:var(--white);border:2px solid var(--ink);border-radius:11px;padding:8px 11px;margin-bottom:8px}
+.dd h5{margin:0 0 5px;font-family:var(--fd);font-weight:400;font-size:15px;letter-spacing:.04em;display:flex;align-items:baseline;gap:8px}
+.dd h5 span{font:700 10.5px var(--fj);color:var(--gray)}
+.dd h5 em{margin-left:auto;font-style:normal;font-family:var(--fd);font-size:11px;letter-spacing:.08em;background:var(--ink);color:var(--ac);padding:2px 6px 1px;border-radius:4px}
+.dd ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.dd li{display:flex;gap:7px;align-items:center;font:700 12.5px var(--fj)}
+.dd li::before{content:"✓";font-family:var(--fd);font-size:12px;color:var(--m1)}
+.dd li .htg{margin-right:0}
+.dd li small{margin-left:auto;font-family:var(--fd);font-size:12px;color:var(--steel);white-space:nowrap}
+</style>
+<section class="nxv" id="vGrow2" hidden aria-label="成長">
+  <div class="nxh"><p class="eb">02 — GROW / 成長</p><div class="hbig"><b><em id="g2Big">0</em></b><span>DAYS<small id="g2Sub">直近30日で習慣をやった日</small></span></div>
+    <div class="rtab" id="g2Tab"><button type="button" data-r="4">4週</button><button type="button" data-r="12" class="on">12週</button><button type="button" data-r="52">1年</button></div></div>
+  <div class="nxl" id="g2L"></div>
+</section>
+<section class="nxv" id="vLog2" hidden aria-label="記録">
+  <div class="nxh"><p class="eb">03 — LOG / 記録</p><div class="hbig"><b><em id="l2Big">0</em></b><span>DONE<small id="l2Sub"></small></span></div>
+    <div class="rtab" id="l2Tab"><button type="button" data-r="w" class="on">週</button><button type="button" data-r="m">月</button></div></div>
+  <div class="nxl" id="l2L"></div>
+</section>
+<script>
+/* ===== 作り直しR2: GROW・LOG — 記録(punitodo-life-v1)と予定から自動で作る。入力はない ===== */
+(()=>{
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return dk(d)};
+const today=()=>dk(new Date());
+const monday=k=>addD(k,-((pd(k).getDay()+6)%7));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+const DW='日月火水木金土',WE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const IC={study:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5v13c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13"/>',train:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',meal:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',weight:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/>',work:'<rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/>',all:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'};
+const EN={study:'STUDY',train:'TRAIN',meal:'MEAL',weight:'WEIGHT',work:'WORK'};
+const D=()=>window.PTLife?PTLife.data():{logs:[],habits:[],settings:{}};
+const logs=(kind,from,to)=>D().logs.filter(l=>(!kind||l.kind===kind)&&(!from||l.date>=from)&&(!to||l.date<=to));
+const head=(k,en,jp,right)=>`<div class="h"><svg class="ico" viewBox="0 0 24 24">${IC[k]}</svg><small>${en}</small><b>${jp}</b><em>${right||''}</em></div>`;
+const hm=m=>m>=60?r1(m/60)+'h':m+'分';
+const sign=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'±0';
+
+/* ---------- GROW ---------- */
+let gr=12,gEx=null;
+function weeks(n){const out=[],m=monday(today());for(let i=n-1;i>=0;i--)out.push(addD(m,-7*i));return out}
+function bars(vals,{h=70,target=null,hi=-1,cls=null}={}){
+  const W=300,n=vals.length,mx=Math.max(...vals.map(v=>v||0),target||0,1)*1.1,bw=W/n;
+  let s=`<svg class="ch" viewBox="0 0 ${W} ${h}" role="img">`;
+  vals.forEach((v,i)=>{const bh=v?Math.max(2,v/mx*(h-6)):0;
+    if(Array.isArray(cls&&cls[i])){let y=h;cls[i].forEach(([x,c])=>{const sh=x/mx*(h-6);y-=sh;s+=`<rect x="${i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${sh}" fill="${c}"/>`});}
+    else if(v)s+=`<rect x="${i*bw+bw*.15}" y="${h-bh}" width="${bw*.7}" height="${bh}" fill="${cls?cls[i]:'var(--ink)'}"/>`;
+    if(i===hi)s+=`<rect x="${i*bw+bw*.1}" y="1" width="${bw*.8}" height="${h-2}" fill="none" stroke="var(--m1)" stroke-width="2"/>`;});
+  if(target){const ty=h-target/mx*(h-6);s+=`<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" stroke="var(--m1)" stroke-width="2" stroke-dasharray="5 4"/>`}
+  s+=`<line x1="0" x2="${W}" y1="${h-.5}" y2="${h-.5}" stroke="var(--ink)" stroke-width="1"/></svg>`;return s}
+function grow(){
+  const t=today(),nd=gr*7,from=addD(t,-(nd-1)),L=D().logs,has=k=>L.some(l=>l.kind===k)||D().habits.some(h=>h.kind===k&&!h.archived);
+  const d30=new Set(logs(null,addD(t,-29),t).map(l=>l.date));$('#g2Big').textContent=d30.size;
+  if(!L.length&&!D().habits.length){$('#g2L').innerHTML='<p class="empty">まだ記録がありません。<br>TODOの「＋ ADD」で習慣を作って、完了すると<br>ここに伸び方が出ます</p>';return}
+  let h='';
+  // 続けた日(ヒートマップ)
+  const cnt={};logs(null,from,t).forEach(l=>{cnt[l.date]=(cnt[l.date]||0)+1});
+  const start=monday(from);let cells='';
+  for(let k=start;k<=addD(monday(t),6);k=addD(k,1)){const n=cnt[k]||0;cells+=`<i class="${k>t?'fu':k<from?'fu':n>=3?'l3':n===2?'l2':n===1?'l1':''}${k===t?' td':''}" title="${k} ${n}件"></i>`}
+  h+=`<div class="gc">${head('all','CONSISTENCY','続けた日',`直近${gr}週で ${new Set(logs(null,from,t).map(l=>l.date)).size}日`)}<div class="hm" style="grid-template-columns:repeat(${Math.round((pd(addD(monday(t),6))-pd(start))/864e5/7)+1},1fr)">${cells}</div><div class="lg"><span><i style="background:var(--paper2)"></i>なし</span><span><i style="background:color-mix(in srgb,var(--m1) 30%,var(--paper))"></i>1つ</span><span><i style="background:var(--m1)"></i>3つ以上</span></div></div>`;
+  // 体重: 毎日の点 + 傾向線(指数平滑)
+  if(has('weight')){const wl=logs('weight').sort((a,b)=>a.date<b.date?-1:1),byd={};wl.forEach(l=>byd[l.date]=l.kg);
+    const ks=Object.keys(byd).sort();
+    if(!ks.length)h+=`<div class="gc">${head('weight','WEIGHT','体重')}<p class="none">完了するとここに体重の傾向が出ます</p></div>`;
+    else{let tr=null;const trend={};for(let k=ks[0];k<=t;k=addD(k,1)){if(byd[k]!=null)tr=tr==null?byd[k]:tr+0.1*(byd[k]-tr);trend[k]=tr}
+      const shown=[];for(let k=from;k<=t;k=addD(k,1))shown.push(k);
+      const vals=shown.map(k=>byd[k]).filter(v=>v!=null).concat(shown.map(k=>trend[k]).filter(v=>v!=null));
+      const mn=Math.min(...vals)-.3,mx=Math.max(...vals)+.3,W=300,H=80,x=i=>i/(shown.length-1||1)*W,y=v=>H-4-(v-mn)/(mx-mn||1)*(H-8);
+      let svg=`<svg class="ch" viewBox="0 0 ${W} ${H}">`;shown.forEach((k,i)=>{if(byd[k]!=null)svg+=`<circle cx="${x(i)}" cy="${y(byd[k])}" r="2.8" fill="var(--silver)"/>`});
+      const pts=shown.map((k,i)=>trend[k]!=null?`${x(i)},${y(trend[k])}`:null).filter(Boolean);if(pts.length>1)svg+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`;
+      if(pts.length)svg+=`<circle cx="${pts[pts.length-1].split(',')[0]}" cy="${pts[pts.length-1].split(',')[1]}" r="5" fill="var(--m1)" stroke="var(--ink)" stroke-width="2"/>`;svg+='</svg>';
+      const tn=trend[t],tw=trend[addD(t,-7)],wk=tn!=null&&tw!=null?r1(tn-tw):null,last=byd[ks[ks.length-1]];
+      h+=`<div class="gc">${head('weight','WEIGHT','体重',wk==null?'':`傾向 ${sign(wk)}kg/週`)}<div class="v"><b>${r1(tn)}</b><span>kg 傾向</span><i class="n">最新 ${last}kg</i></div>${svg}<div class="lg"><span><i class="dt"></i>毎日の体重</span><span><i class="ln"></i>傾向(ぶれをならした線)</span></div></div>`}}
+  // 勉強: 週ごとの科目別
+  if(has('study')){const ws=weeks(gr),sl=logs('study',ws[0]),tot={};sl.forEach(l=>{const s=l.subject||'その他';tot[s]=(tot[s]||0)+l.minutes});
+    const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,3),COL=['var(--ink)','var(--gray)','var(--silver)','var(--paper2)'],nm=s=>top.includes(s)?s:'その他';
+    const stacks=ws.map(w=>{const e=addD(w,6),g={};sl.filter(l=>l.date>=w&&l.date<=e).forEach(l=>{const k=nm(l.subject||'その他');g[k]=(g[k]||0)+l.minutes/60});return[...top,'その他'].map((k,i)=>[g[k]||0,COL[i]]).filter(x=>x[0])});
+    const vals=stacks.map(s=>s.reduce((a,x)=>a+x[0],0)),now=vals[vals.length-1],el=Math.round((pd(t)-pd(monday(t)))/864e5),pw=addD(monday(t),-7),prev=sl.filter(l=>l.date>=pw&&l.date<=addD(pw,el)).reduce((a,l)=>a+l.minutes,0)/60;
+    h+=`<div class="gc">${head('study','STUDY','勉強',`先週の同じ日まで ${sign(r1(now-prev))}h`)}<div class="v"><b>${r1(now)}</b><span>時間 今週</span><i class="n">${gr}週で ${r1(vals.reduce((a,b)=>a+b,0))}h</i></div>${vals.some(Boolean)?bars(vals,{cls:stacks,hi:vals.length-1}):'<p class="none">完了するとここに週ごとの勉強時間が出ます</p>'}<div class="lg">${top.map((s,i)=>`<span><i style="background:${COL[i]}"></i>${esc(s)}</span>`).join('')}${Object.keys(tot).length>3?'<span><i style="background:var(--paper2);border:1px solid var(--silver)"></i>その他</span>':''}<span>(週ごとの科目別)</span></div></div>`}
+  // 筋トレ: 種目ごとの重さの推移と自己ベスト
+  if(has('train')){const tl=logs('train').sort((a,b)=>a.date<b.date?-1:1),exs=[...new Set(tl.flatMap(l=>l.sets.map(s=>s.ex)))];
+    if(!exs.length)h+=`<div class="gc">${head('train','TRAIN','筋トレ')}<p class="none">完了するとここに種目ごとの重さの伸びが出ます</p></div>`;
+    else{if(!exs.includes(gEx))gEx=exs[0];
+      const ses=tl.filter(l=>l.date>=from).map(l=>{const ss=l.sets.filter(s=>s.ex===gEx);if(!ss.length)return null;const top=ss.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a);return{date:l.date,w:top.w,r:top.r}}).filter(Boolean);
+      const before=tl.filter(l=>l.date<from).flatMap(l=>l.sets.filter(s=>s.ex===gEx).map(s=>s.w));let best=before.length?Math.max(...before):-1;
+      const W=300,H=80;let svg=`<svg class="ch" viewBox="0 0 ${W} ${H}">`;
+      if(ses.length){const mn=Math.min(...ses.map(s=>s.w))-2.5,mx=Math.max(...ses.map(s=>s.w))+2.5,x=i=>ses.length===1?W/2:i/(ses.length-1)*W,y=v=>H-6-(v-mn)/(mx-mn||1)*(H-14);
+        svg+=`<polyline points="${ses.map((s,i)=>`${x(i)},${y(s.w)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`;
+        ses.forEach((s,i)=>{if(s.w>best){best=s.w;svg+=`<rect x="${x(i)-4}" y="${y(s.w)-4}" width="8" height="8" fill="var(--m1)" stroke="var(--ink)" stroke-width="1.5" transform="rotate(45 ${x(i)} ${y(s.w)})"/>`}else svg+=`<circle cx="${x(i)}" cy="${y(s.w)}" r="3" fill="var(--ink)"/>`})}
+      svg+='</svg>';
+      const all=tl.flatMap(l=>l.sets.filter(s=>s.ex===gEx)),pr=all.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a),last=ses[ses.length-1];
+      const isNew=last&&last.w===pr.w&&!tl.filter(l=>l.date<last.date).some(l=>l.sets.some(s=>s.ex===gEx&&s.w>=pr.w));
+      h+=`<div class="gc">${head('train','TRAIN','筋トレ',`${gr}週で ${new Set(logs('train',from).map(l=>l.date)).size}回`)}<div class="pills" id="g2Ex">${exs.map(e=>`<button type="button" data-ex="${esc(e)}" class="${e===gEx?'on':''}">${esc(e)}</button>`).join('')}</div>
+        <div class="v"><b>${pr.w}</b><span>kg × ${pr.r} 自己ベスト</span>${isNew?'<i>NEW BEST</i>':''}</div>${ses.length?svg:'<p class="none">この期間の記録はありません</p>'}<div class="lg"><span><i class="ln"></i>その日いちばん重いセット</span><span><i class="pr"></i>自己ベスト更新</span></div></div>`}}
+  // たんぱく質: 日ごと(最大28日)と目標線
+  if(has('meal')){const n=Math.min(nd,28),days=[];for(let i=n-1;i>=0;i--)days.push(addD(t,-i));
+    const ml={};logs('meal',days[0]).forEach(l=>{ml[l.date]=(l.foods||[]).reduce((a,f)=>a+(+f.p||0),0)});
+    const vals=days.map(k=>ml[k]||0),tg=+(D().settings.proteinTarget||0),rec=days.filter(k=>ml[k]!=null),hit=rec.filter(k=>tg&&ml[k]>=tg).length;
+    const sn=logs('meal',monday(t)).reduce((a,l)=>a+(l.foods||[]).filter(f=>f.snack).length,0),avg=rec.length?r1(rec.reduce((a,k)=>a+ml[k],0)/rec.length):0;
+    h+=`<div class="gc">${head('meal','MEAL','たんぱく質',tg?`目標 ${tg}g · 達成 ${hit}/${rec.length}日`:'')}<div class="v"><b>${r1(ml[t]||0)}</b><span>g 今日</span><i class="n">平均 ${avg}g</i></div>${rec.length?bars(vals,{target:tg||null,cls:vals.map(v=>tg&&v>=tg?'var(--ink)':'var(--silver)'),hi:vals.length-1}):'<p class="none">完了するとここに毎日のたんぱく質が出ます</p>'}<div class="lg"><span><i></i>目標に届いた日</span><span><i style="background:var(--silver)"></i>届かなかった日</span>${tg?'<span><i class="tg"></i>目標</span>':''}<span>お菓子 今週 ${sn}個</span></div></div>`}
+  // バイト: 週ごとの時間
+  if(has('work')){const ws=weeks(gr),wl=logs('work',ws[0]),vals=ws.map(w=>{const e=addD(w,6);return r1(wl.filter(l=>l.date>=w&&l.date<=e).reduce((a,l)=>a+l.minutes,0)/60)});
+    const mo=t.slice(0,7),mh=r1(logs('work').filter(l=>l.date.startsWith(mo)).reduce((a,l)=>a+l.minutes,0)/60);
+    h+=`<div class="gc">${head('work','WORK','バイト',`今月 ${mh}時間`)}<div class="v"><b>${vals[vals.length-1]}</b><span>時間 今週</span></div>${vals.some(Boolean)?bars(vals,{cls:vals.map((v,i)=>i===vals.length-1?'var(--m1)':'var(--ink)')}):'<p class="none">完了するとここに週ごとの時間が出ます</p>'}<div class="lg"><span><i></i>週ごとの時間</span></div></div>`}
+  $('#g2L').innerHTML=h;
+}
+$('#g2Tab').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;gr=+b.dataset.r;document.querySelectorAll('#g2Tab button').forEach(x=>x.classList.toggle('on',x===b));grow()});
+$('#g2L').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;gEx=b.dataset.ex;grow()});
+
+/* ---------- LOG ---------- */
+let lr='w';
+function range(off){const t=today();if(lr==='w'){const m=addD(monday(t),-7*off);return[m,addD(m,6)]}
+  const d=new Date();const a=new Date(d.getFullYear(),d.getMonth()-off,1),b=new Date(d.getFullYear(),d.getMonth()-off+1,0);return[dk(a),dk(b)]}
+function stats(a,b){const L=logs(null,a,b),k=x=>L.filter(l=>l.kind===x);
+  const meal=k('meal'),pd_=meal.map(l=>(l.foods||[]).reduce((s,f)=>s+(+f.p||0),0));
+  const wl=logs('weight').sort((x,y)=>x.date<y.date?-1:1);let tr=null;const trend={};if(wl.length){const byd={};wl.forEach(l=>byd[l.date]=l.kg);for(let q=wl[0].date;q<=b&&q<=today();q=addD(q,1)){if(byd[q]!=null)tr=tr==null?byd[q]:tr+0.1*(byd[q]-tr);trend[q]=tr}}
+  const tEnd=trend[b>today()?today():b],tSt=trend[addD(a,-1)];
+  const done=D().done||{},single=Object.keys(done).filter(id=>done[id]>=a&&done[id]<=b).length;
+  return{study:k('study').reduce((s,l)=>s+l.minutes,0)/60,train:new Set(k('train').map(l=>l.date)).size,work:k('work').reduce((s,l)=>s+l.minutes,0)/60,
+    prot:pd_.length?pd_.reduce((x,y)=>x+y,0)/pd_.length:null,wt:tEnd!=null&&tSt!=null?tEnd-tSt:null,single,n:L.length+single};
+}
+function item(l){
+  if(l.kind==='study')return[[l.subject,l.topic].filter(Boolean).join(' · ')||'勉強',hm(l.minutes)];
+  if(l.kind==='work')return['バイト',r1(l.minutes/60)+'h'];
+  if(l.kind==='weight')return['体重',l.kg+'kg'];
+  if(l.kind==='train'){const ex=[...new Set(l.sets.map(s=>s.ex))];const top=l.sets.reduce((a,b)=>b.w>a.w?b:a);return[ex.join('・'),`${top.w}kg×${top.r} ほか${l.sets.length}セット`]}
+  const p=(l.foods||[]).reduce((s,f)=>s+(+f.p||0),0),sn=(l.foods||[]).filter(f=>f.snack).length;return['食事',`P ${r1(p)}g${sn?` · お菓子${sn}`:''}`];
+}
+function log(){
+  const[a,b]=range(0),[pa,pb]=range(1),el=Math.round((pd(today())-pd(a))/864e5),pe=addD(pa,el)<pb?addD(pa,el):pb,c=stats(a,b),p=stats(pa,pe);
+  $('#l2Big').textContent=c.n;$('#l2Sub').textContent=(lr==='w'?'今週':'今月')+'やったこと';
+  const df=(x,y,f)=>{if(x==null||y==null)return'';const d=f(x-y);return`<em class="${x-y>0?'up':''}">${d}</em>`};
+  let h=`<div class="sum"><h6>${lr==='w'?'THIS WEEK — 先週の同じ日までと比べて':'THIS MONTH — 先月の同じ日までと比べて'}</h6><div>
+    <p>勉強<b>${r1(c.study)}h${df(c.study,p.study,v=>sign(r1(v)))}</b></p><p>筋トレ<b>${c.train}回${df(c.train,p.train,v=>sign(v))}</b></p><p>バイト<b>${r1(c.work)}h${df(c.work,p.work,v=>sign(r1(v)))}</b></p>
+    <p>たんぱく質<b>${c.prot==null?'—':Math.round(c.prot)+'g'}<em>1日平均</em></b></p><p>体重(傾向)<b>${c.wt==null?'—':sign(r1(c.wt))+'kg'}</b></p><p>単発タスク<b>${c.single}件${df(c.single,p.single,v=>sign(v))}</b></p></div></div>`;
+  const tasks=window.PTTasks?PTTasks.all():[],done=D().done||{},by={};
+  logs(null,a,b).forEach(l=>{(by[l.date]=by[l.date]||[]).push({k:l.kind,t:item(l),at:l.at})});
+  Object.keys(done).forEach(id=>{const d=done[id];if(d<a||d>b)return;const t=tasks.find(z=>z.id===id);if(!t||t.hab)return;(by[d]=by[d]||[]).push({k:null,t:[t.title,''],at:''})});
+  const days=Object.keys(by).sort().reverse();
+  h+=days.length?days.map(k=>{const d=pd(k),it=by[k];return`<div class="dd"><h5>${d.getMonth()+1}/${d.getDate()}<span>${WE[d.getDay()]} · ${DW[d.getDay()]}曜</span><em>${it.length} DONE</em></h5><ul>${it.map(x=>`<li>${x.k?`<span class="htg">${EN[x.k]}</span>`:''}${esc(x.t[0])}<small>${esc(x.t[1])}</small></li>`).join('')}</ul></div>`}).join('')
+    :`<p class="empty">${lr==='w'?'今週':'今月'}はまだ完了したものがありません。<br>TODOで□を押すとここに並びます</p>`;
+  $('#l2L').innerHTML=h;
+}
+$('#l2Tab').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;lr=b.dataset.r;document.querySelectorAll('#l2Tab button').forEach(x=>x.classList.toggle('on',x===b));log()});
+
+$('#app').append($('#vGrow2'),$('#vLog2'));
+if(window.PTNav){PTNav.add('grow',{el:'#vGrow2',label:'02 GROW',draw:()=>{grow();$('#g2L').scrollTop=0}});PTNav.add('log',{el:'#vLog2',label:'03 LOG',draw:()=>{log();$('#l2L').scrollTop=0}})}
+})();
+</script>
+
 
 <script>
 /* ===== バックアップ・復元(段階0) — 既存の予定データには読み込み時以外ふれない ===== */
