@@ -155,6 +155,8 @@ header::after{content:"";position:absolute;inset:0;pointer-events:none;backgroun
 .chip.c-pink,.chip.c-mint,.chip.c-peach,.chip.c-lav,.chip.c-lemon,.chip.c-sky{background:var(--paper);color:var(--ink)}
 .chip:active{transform:translate(2px,2px) rotate(var(--r));box-shadow:1px 1px 0 var(--steel)}
 .empty,.note{font-family:var(--fj);font-size:12px;color:var(--gray);margin:0 0 10px}
+.tsep{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font:700 11px var(--fj);color:var(--silver)}.tsep b{font-family:var(--fd);font-weight:400;font-size:13px;letter-spacing:.14em;color:var(--paper)}.tsep em{order:3;font-style:normal;font-family:var(--fd);font-size:12px;color:var(--ac)}.tsep::after{content:"";order:2;flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--steel) 0 6px,transparent 6px 10px)}
+.chip+.tsep{margin-top:6px}
 .note{border-left:3px solid var(--ac);padding-left:8px}
 .plop{animation:plop .32s cubic-bezier(.2,.9,.3,1)}
 @keyframes plop{0%{transform:scale(1.08,.9) translate(-3px,-3px)}60%{transform:scale(.98,1.03)}100%{transform:none}}
@@ -702,7 +704,7 @@ function render(){
   });
   const un=tasks.filter(t=>!t.day),cn=pad(un.length);if($('#cnt').textContent!==cn){$('#cnt').textContent=cn;anim($('#cnt'),'flip')}
   $('#chips').innerHTML=(tasks.some(t=>t.sample)?'<p class="note">最初はサンプルの予定が入っています。タップして消せます。</p>':'')+
-    (un.length?un.map(t=>`<div class="chip c-${t.cat}${t.done?' done':''}${t.hab?' hab':''}" data-id="${esc(t.id)}"><i data-ck role="button" aria-label="完了にする"></i>${t.hab?`<span class="htg">${HTAG[t.hab.kind]||''}</span>`:''}${esc(t.title)}</div>`).join('')
+    (un.length?[['ONCE','単発',un.filter(t=>!t.hab)],['HABIT','習慣',un.filter(t=>t.hab)]].filter(g=>g[2].length).map(([en,jp,l])=>`<p class="tsep"><b>${en}</b>${jp}<em>${pad(l.length)}</em></p>`+l.map(t=>`<div class="chip c-${t.cat}${t.done?' done':''}${t.hab?' hab':''}" data-id="${esc(t.id)}"><i data-ck role="button" aria-label="完了にする"></i>${t.hab?`<span class="htg">${HTAG[t.hab.kind]||''}</span>`:''}${esc(t.title)}</div>`).join('')).join('')
     :'<p class="empty">＋で追加したタスクがここに並びます</p>');
   try{document.dispatchEvent(new CustomEvent('punitodo:render',{detail:{tasks,today:tk}}))}catch(e){}
 }
