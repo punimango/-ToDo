@@ -52,7 +52,9 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk punitto-todo.apk
           (cd www && zip -qr ../www.zip .)
-          echo "{\"version\":\"${APP_VERSION}\",\"url\":\"https://github.com/${GITHUB_REPOSITORY}/releases/download/live-${APP_VERSION}/www.zip\"}" > version.json
+          # 自動アップデートの部品は、zipの指紋(SHA-256)が無いと受け取りを拒否する
+          SUM=$(sha256sum www.zip | cut -d' ' -f1)
+          echo "{\"version\":\"${APP_VERSION}\",\"checksum\":\"${SUM}\",\"url\":\"https://github.com/${GITHUB_REPOSITORY}/releases/download/live-${APP_VERSION}/www.zip\"}" > version.json
           cat version.json
 
       - name: Publish release

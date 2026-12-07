@@ -1345,12 +1345,12 @@ async function checkUpdate(manual){
     // 受け取り済みなら使い回す。なければ受け取る
     let b=null;
     try{const l=await UP.list();b=(l&&l.bundles||[]).find(x=>String(x.version)===String(v.version)&&x.status!=='error'&&x.status!=='deleted')||null}catch(e){}
-    if(!b)b=await UP.download({url:v.url,version:String(v.version)});
+    if(!b){if(!v.checksum){say('CHECK FAILED','版の情報に指紋(checksum)がありません');return}b=await UP.download({url:v.url,version:String(v.version),checksum:String(v.checksum)})}
     await UP.next({id:b.id});
     upReady=b.id;
     try{localStorage.setItem('punitodo-pending',String(v.version))}catch(e){}
     showUpToast('UPDATE READY','新しい版(v'+v.version+')を受け取りました。タップですぐ切り替え',6000);
-  }catch(e){say('CHECK FAILED',String(e&&e.message||e).slice(0,60))}finally{upBusy=false}
+  }catch(e){say('CHECK FAILED',String(e&&e.message||e).replace(/https?:\/\/\S+/g,'').slice(0,80))}finally{upBusy=false}
 }
 $('#uptoast').addEventListener('click',()=>{if(upReady&&NP&&NP.CapacitorUpdater){try{NP.CapacitorUpdater.set({id:upReady})}catch(e){}}});
 if(NP){
