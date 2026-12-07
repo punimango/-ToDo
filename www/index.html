@@ -1139,9 +1139,7 @@ if(NP){
       <label>NAME / 名前</label>
       <input class="hb-in" id="laName" placeholder="レポートを出す" autocomplete="off" maxlength="40">
       <p class="err" id="laErr"></p>
-      <div id="laWhenBox"><label>WHEN / いつ</label>
-      <div class="pills" id="laWhen"><button type="button" data-w="later">あとで</button><button type="button" data-w="today">今日</button><button type="button" data-w="tmr">明日</button></div>
-      <p class="tip">「あとで」はトレイに入ります。カレンダーへドラッグすると時間を決められます。</p></div>
+      <p class="tip">トレイに入ります。カレンダーへドラッグすると時間を決められます。カレンダーの空きをタップすると、その時間に追加できます。</p>
     </div>
     <div id="laHabEd" hidden>
       <p class="tip" id="laHabInfo"></p>
@@ -1219,7 +1217,7 @@ function ensureToday(){
 }
 
 /* ---- ADD ---- */
-let at='one',aw='later',ak='study',aSub='英語',aTop='英単語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
+let at='one',ak='study',aSub='英語',aTop='英単語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
 $('#laKind').innerHTML=KS.map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
 $('#laDays').innerHTML=DW.split('').map((d,i)=>`<button type="button" data-d="${i}">${d}</button>`).join('');
 const TIPS={study:'完了するとき、カレンダーに置いた時間が勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
@@ -1227,7 +1225,7 @@ function paintAdd(){
   const ed=mode==='edit';
   $('#laE').textContent=ed?'EDIT':mode==='slot'?'ADD — TIME':'ADD';
   $('#laH').textContent=ed?(edT.hab?'今日の習慣':'タスクを編集'):'なにを追加する？';
-  $('#laTyp').hidden=ed||mode==='slot';$('#laWhenBox').hidden=mode==='slot'||ed;
+  $('#laTyp').hidden=ed||mode==='slot';
   $('#laSlot').hidden=mode!=='slot';
   if(mode==='slot'){const[y,m,d]=slot.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(slot.start)}〜${tm(slot.start+60)} に追加`}
   $('#laHabEd').hidden=!(ed&&edT.hab);$('#laDel').hidden=!(ed&&!edT.hab);
@@ -1237,7 +1235,6 @@ function paintAdd(){
   $('#laOk').parentElement.querySelector('[data-close]').hidden=false;
   document.querySelectorAll('#laTyp button').forEach(b=>b.classList.toggle('on',b.dataset.t===at));
   $('#laOne').hidden=at!=='one';$('#laHab').hidden=at!=='habit';
-  document.querySelectorAll('#laWhen button').forEach(b=>b.classList.toggle('on',b.dataset.w===aw));
   document.querySelectorAll('#laKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===ak));
   $('#laStudy').hidden=ak!=='study';
   const subs=Object.keys(D.subjects);
@@ -1254,11 +1251,10 @@ function paintAdd(){
 function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();const kind=adding;adding=null;
   if(v){if(kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;aTop=''}else{const l=D.subjects[aSub]||(D.subjects[aSub]=[]);if(!l.includes(v))l.push(v);aTop=v}save()}
   paintAdd()}
-function openAdd(m,t,sl){mode=m||'add';edT=t||null;slot=sl||null;delSure=false;at='one';aw='later';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(!(edT&&edT.hab))setTimeout(()=>$('#laName').focus(),250)}
+function openAdd(m,t,sl){mode=m||'add';edT=t||null;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(!(edT&&edT.hab))setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
-  else if(b.dataset.w){aw=b.dataset.w;paintAdd();buzz(6)}
   else if(b.dataset.k){ak=b.dataset.k;aDays=ak==='work'?[]:ak==='train'?[1,3,5]:[0,1,2,3,4,5,6];paintAdd();buzz(6)}
   else if(b.dataset.sub!=null){aSub=b.dataset.sub===aSub?'':b.dataset.sub;aTop='';paintAdd();buzz(6)}
   else if(b.dataset.top!=null){aTop=b.dataset.top===aTop?'':b.dataset.top;paintAdd();buzz(6)}
@@ -1276,8 +1272,7 @@ $('#laOk').addEventListener('click',()=>{
     PTTasks.add({title:v,cat:'mint',day:slot.day,start:slot.start,dur:60});$('#lfAdd').classList.remove('show');buzz([10,30,10]);return}
   if(at==='one'){const v=$('#laName').value.trim();
     if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
-    const t=today(),day=aw==='today'?t:aw==='tmr'?addD(t,1):null,h=new Date().getHours();
-    PTTasks.add({title:v,cat:'mint',day,start:day?Math.min(22,Math.max(h+1,9))*60:0,dur:60})}
+    PTTasks.add({title:v,cat:'mint',day:null,start:0,dur:60})}
   else{if(!aDays.length){$('#laTip').textContent='曜日を1つ以上えらんでください';buzz(20);anim($('#laDays'));return}
     D.habits.push({id:uid(),kind:ak,subject:ak==='study'?aSub:'',topic:ak==='study'?aTop:'',days:aDays.slice(),createdAt:new Date().toISOString(),archived:false});save();ensureToday()}
   $('#lfAdd').classList.remove('show');buzz([10,30,10]);
