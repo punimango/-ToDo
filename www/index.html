@@ -1214,6 +1214,18 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
 .lf .slots button.on{background:var(--grad);color:var(--on);box-shadow:3px 3px 0 var(--ink)}
 .lf .slots button.on small{color:var(--on);opacity:.85}
 .lf .slots button i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-family:var(--fd);font-size:9px;letter-spacing:.14em;background:var(--ink);color:var(--ac);padding:1px 5px}
+#scUI .ocrb,.lf .ocrb{width:100%;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;background:var(--grad);color:var(--on);font:900 15px var(--fj);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);transition:transform .12s}
+#scUI .ocrb:active,.lf .ocrb:active{transform:scale(.97)}
+.lf .ocrb{margin:4px 0 10px}
+#scUI .pop .or{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font:700 11px var(--fj);color:var(--gray)}#scUI .pop .or::before,#scUI .pop .or::after{content:"";flex:1;height:1px;background:var(--silver)}
+.ocrr{background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#scUI .pop .ocrr .bs,.ocrr .bs{margin:0 0 6px;font:900 12px var(--fj);color:var(--ac)}
+.ocrr .vv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ocrr em{display:block;font-style:normal;font-family:var(--fd);font-size:10px;letter-spacing:.14em;color:var(--silver)}
+.ocrr b{font-family:var(--fd);font-weight:400;font-size:28px}.ocrr u{text-decoration:none;font-size:12px;color:var(--silver);margin-left:2px}
+#scUI .pop input.hl{border-color:var(--m1);box-shadow:0 0 0 3px color-mix(in srgb,var(--m1) 25%,transparent)}
+#scUI .pop .lb,.lf .fg span:first-child{font:900 13px var(--fj)}#scUI .pop .calc,.lf #fxC{margin-left:auto;font-family:var(--fd);font-size:13px;color:var(--steel)}
+.lf .fg{display:flex;align-items:center;gap:8px;margin-bottom:8px}.lf .fg input{width:96px;flex:none;height:42px;border:2px solid var(--ink);border-radius:10px;padding:0 10px;background:var(--white);font-family:var(--fd);font-size:19px;text-align:right}
+.lf .pills button.man.on{background:var(--ink);color:var(--paper);border-style:solid}
 .pgoal{margin-top:14px}
 .pgoal h3{margin:0 0 8px}
 .pgoal .goal{display:flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--ink);padding:10px 12px}
@@ -1392,7 +1404,7 @@ $('#laMeal').addEventListener('click',()=>{const t=edT;$('#lfAdd').classList.rem
 const addBtn=$('#add');addBtn.addEventListener('click',e=>{e.stopImmediatePropagation();openAdd()},true);
 
 /* ---- 完了の記録 ---- */
-let cur=null,val=0,sets=[],foods=[],fx={name:'',p:'',snack:false,open:false},editOnly=false,arm=-1,armT=0,scanErr='';
+let cur=null,val=0,sets=[],foods=[],fx={name:'',p:'',snack:false,open:false,ocr:null,g:'',k:0,pm:0,err:''},editOnly=false,arm=-1,armT=0,scanErr='';
 const SC=!!(NP&&NP.BarcodeScanner);
 // 食べ物1件: p/k はその行の合計(袋の数ぶん)、pu/ku は1つぶん、n は数
 const unit=f=>({pu:f.pu!=null?f.pu:(+f.p||0)/(f.n||1),ku:f.ku!=null?f.ku:(+f.k||0)/(f.n||1)});
@@ -1403,7 +1415,7 @@ const lastLog=(kind,f)=>D.logs.filter(l=>l.kind===kind&&(!f||f(l))).sort((a,b)=>
 function mealLog(slot){return D.logs.find(l=>l.kind==='meal'&&l.date===cur.date&&l.slot===slot)}
 function persistMeal(){if(!cur||cur.kind!=='meal'||!cur.slot)return;const o=mealLog(cur.slot);
   D.logs=D.logs.filter(l=>l!==o);if(foods.length)D.logs.push({id:o?o.id:uid(),kind:'meal',habitId:null,taskId:null,date:cur.date,slot:cur.slot,at:o?o.at:new Date().toISOString(),foods:foods.map(f=>({...f}))});save()}
-function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false};arm=-1}
+function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false,ocr:null,g:'',k:0,pm:0,err:''};arm=-1}
 // 記録ボタン: 食事 / 体重(どちらもタスクではなく記録)
 const wLast=()=>D.logs.filter(l=>l.kind==='weight').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at<b.at?-1:1)).pop();
 const wToday=()=>D.logs.find(l=>l.kind==='weight'&&l.date===today());
@@ -1426,7 +1438,7 @@ function openDone(d,only){
   else if(cur.kind==='work'){$('#ldT').textContent='バイトの時間';val=d.day?d.dur:180}
   else if(cur.kind==='weight'){$('#ldT').textContent='今日の体重は？';const l=lastLog('weight');val=l?l.kg:60}
   else if(cur.kind==='train'){$('#ldT').textContent='筋トレの記録';const l=lastLog('train');sets=l?l.sets.map(s=>({...s})):[{ex:D.exercises[0]||'ベンチプレス',w:20,r:10}]}
-  else{$('#ldT').textContent='今日食べたもの';const l=lastLog('meal',x=>x.date===cur.date);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false};arm=-1;scanErr=''}
+  else{$('#ldT').textContent='今日食べたもの';const l=lastLog('meal',x=>x.date===cur.date);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false,ocr:null,g:'',k:0,pm:0,err:''};arm=-1;scanErr=''}
   body();$('#lfDone').classList.add('show');openedAt=Date.now();
 }
 function body(){const k=cur.kind,t=cur.task;let h='';
@@ -1448,6 +1460,8 @@ function body(){const k=cur.kind,t=cur.task;let h='';
     ${foods.length?'<p class="note">行をタップでお菓子のON/OFF。×を2回で消す</p>':''}
     <label>QUICK / ${SC?'バーコードがない物':'よく食べるもの'}</label>
     <div class="pills">${fav.map((f,i)=>`<button type="button" data-fav="${D.foods.length-1-i}">${esc(f.name)}</button>`).join('')}<button type="button" class="man${fx.open?' on':''}" id="fxMan">＋手で入れる</button></div>
+    ${fx.open&&OCR?`<button type="button" class="ocrb" id="fxCam">${CAMI}成分表示を撮る</button>${fx.err?`<p class="err">${esc(fx.err)}</p>`:''}`:''}
+    ${fx.open&&fx.ocr?ocrBox(fx.ocr)+(fx.ocr.per100?`<div class="fin fg"><span>1袋</span><input id="fxG" type="number" inputmode="decimal" placeholder="g" value="${esc(fx.g||'')}"><span id="fxC"></span></div>`:''):''}
     ${fx.open?`<div class="fin"><input id="fxN" placeholder="名前(例: 卵)" value="${esc(fx.name)}" maxlength="24"><input id="fxP" type="number" inputmode="decimal" placeholder="P g" value="${esc(fx.p)}"></div>
     <div class="fin2"><button type="button" id="fxS" class="${fx.snack?'on':''}">お菓子</button><button type="button" class="go" id="fxGo">足す</button></div>`:''}
     <div class="tot${tg?'':' one'}">${tg?`<div class="pbar"><p>${cur.slot?'TODAY':'PROTEIN'}<b>${r1(tot)} / ${tg}g</b></p><div><i style="width:${Math.min(100,tot/tg*100)}%"></i></div></div>`:''}<div class="k"><small>ENERGY</small><b>${Math.round(kc)}<em>kcal</em></b></div></div>`}
@@ -1456,7 +1470,8 @@ function body(){const k=cur.kind,t=cur.task;let h='';
   $('#ldB').innerHTML=h;
   const n=$('#ldNew');if(n){n.focus();const go=()=>{const v=n.value.trim();adding=null;if(v){if(!D.exercises.includes(v))D.exercises.push(v);save();sets.push({ex:v,w:20,r:10})}body()};n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});n.addEventListener('blur',go)}
 }
-$('#lfDone').addEventListener('input',e=>{if(e.target.id==='fxN')fx.name=e.target.value;if(e.target.id==='fxP')fx.p=e.target.value});
+$('#lfDone').addEventListener('input',e=>{if(e.target.id==='fxN')fx.name=e.target.value;if(e.target.id==='fxP'){fx.p=e.target.value;fx.pm=1}
+  if(e.target.id==='fxG'){fx.g=e.target.value;const v=per(fx.ocr,+fx.g||0);fx.k=v.k;if(!fx.pm){fx.p=+fx.g>0?String(r1(v.p)):'';$('#fxP').value=fx.p}$('#fxC').textContent=+fx.g>0?`→ P ${r1(v.p)}g · ${Math.round(v.k)}kcal`:''}});
 $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(!b){const r=e.target.closest('[data-sn]');if(r&&cur&&cur.kind==='meal'){const f=foods[+r.dataset.sn];f.snack=!f.snack;if(f.code&&D.codes[f.code]){D.codes[f.code].snack=f.snack;save()}arm=-1;body();buzz(6)}return}
   if(b.id==='ldOk'||b.id==='ldNo')return;const k=cur.kind;
@@ -1472,9 +1487,11 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.rtab){if(b.dataset.rtab!==cur.kind){if(cur.kind==='meal')persistMeal();setRec(b.dataset.rtab);body();buzz(6)}return}
   if(b.dataset.slot){if(b.dataset.slot!==cur.slot){persistMeal();loadSlot(b.dataset.slot);body();buzz(6)}return}
   if(b.id==='fxScan'){scanStart();return}
+  if(b.id==='fxCam'){buzz(8);fx.err='';shootLabel().then(o=>{if(!o.ok){fx.err='読み取れませんでした。明るい所で、表示の枠が大きく写るように撮ってください';fx.ocr=null}
+      else{fx.ocr=o;fx.pm=0;fx.g=o.g?String(o.g):'';const v=per(o,+fx.g||0);fx.k=o.per100&&!(+fx.g>0)?0:v.k;fx.p=o.per100&&!(+fx.g>0)?'':String(r1(v.p))}body();buzz(o.ok?12:20)}).catch(()=>{});return}
   if(b.id==='fxMan'){fx.open=!fx.open;body();buzz(6);if(fx.open)setTimeout(()=>{const n=$('#fxN');n&&n.focus()},60);return}
-  if(b.id==='fxGo'){if(!fx.name.trim()){anim($('#fxN'));buzz(20);return}const f={name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack};addFood(f);
-    const o=D.foods.find(x=>x.name===f.name);if(o){Object.assign(o,f);D.foods.splice(D.foods.indexOf(o),1)}D.foods.push(f);if(D.foods.length>40)D.foods.shift();save();fx={name:'',p:'',snack:false,open:false};body();buzz(10);return}
+  if(b.id==='fxGo'){if(!fx.name.trim()){anim($('#fxN'));buzz(20);return}const f={name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack};addFood({...f,k:fx.ocr?Math.round(fx.k||0):0});
+    const o=D.foods.find(x=>x.name===f.name);if(o){Object.assign(o,f);D.foods.splice(D.foods.indexOf(o),1)}D.foods.push(f);if(D.foods.length>40)D.foods.shift();save();fx={name:'',p:'',snack:false,open:false,ocr:null,g:'',k:0,pm:0,err:''};body();buzz(10);return}
   if(b.dataset.fav){const f=D.foods[+b.dataset.fav];addFood({name:f.name,p:f.p,snack:f.snack});body();buzz(10);return}
   if(b.dataset.fd!=null){const i=+b.dataset.fd;if(arm===i){foods.splice(i,1);arm=-1;buzz(12)}else{arm=i;clearTimeout(armT);armT=setTimeout(()=>{if(arm===i){arm=-1;if($('#lfDone').classList.contains('show'))body()}},2500);buzz(6)}body()}
 });
@@ -1498,6 +1515,25 @@ document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(d.hab)re
 document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(!d.hab)return;
   if(d.done)setTimeout(()=>openDone(d),280);
   else{const n=D.logs.length;D.logs=D.logs.filter(l=>l.taskId!==d.id||l.kind==='meal');if(D.logs.length!==n)save()}});
+
+/* ---- 成分表示を撮って読む(スマホの中だけ・ML Kit 日本語) ---- */
+const OCR=!!(NP&&NP.Camera&&NP.TextRecognition);
+const CAMI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>';
+function parseLabel(t){let s=String(t||'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[　\s]+/g,' ').replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d) (?=\d)/g,'$1').replace(/(\d) ?[.・] ?(\d)/g,'$1.$2');
+  const num=re=>{const m=s.match(re);return m?+m[m.length-1]:null};
+  let p=num(/(?:たんぱく質|たんぱく|タンパク質|蛋白質|たん白質|たん白)[^0-9]{0,8}(\d+(?:\.\d+)?)/);
+  let k=num(/(?:エネルギー|熱量)[^0-9]{0,8}(\d+(?:\.\d+)?)/);if(k==null)k=num(/(\d+(?:\.\d+)?) ?(?:kcal|Kcal|KCAL|キロカロリー)/);
+  const per100=/100 ?(?:g|ml|mL|グラム) ?(?:当たり|あたり|当り|につき)/.test(s);
+  const pm=s.match(/1 ?(袋|個|本|枚|食|包装|パック|箱|缶|杯|カップ|切れ|包|皿|人前)[^0-9当あ]{0,3}(?:(\d+(?:\.\d+)?) ?(?:g|ml|mL))?[^当あ]{0,3}(?:当たり|あたり|当り)/);
+  const cap=num(/内容量[^0-9]{0,6}(\d+(?:\.\d+)?) ?(?:g|ml|mL)/);
+  const basis=per100?'100g当たり':pm?`1${pm[1]}${pm[2]?`(${pm[2]}g)`:''}当たり`:'';
+  return{p,k,per100:per100&&!pm,basis:per100&&!pm?'100g当たり':basis,g:per100&&!pm?(cap||null):null,ok:p!=null||k!=null}}
+async function shootLabel(){const C=NP.Camera,T=NP.TextRecognition;
+  const ph=await C.getPhoto({quality:85,resultType:'uri',source:'CAMERA',saveToGallery:false,correctOrientation:true,width:1800,allowEditing:false});
+  const path=ph.path||ph.webPath;if(!path)throw new Error('no photo');
+  const r=await T.recognizeText({path,script:'JAPANESE'});return parseLabel(r&&r.text)}
+const ocrBox=o=>`<div class="ocrr"><p class="bs">${esc(o.basis||'読み取った値')}</p><div class="vv"><div><em>PROTEIN</em><b>${o.p!=null?r1(o.p):'—'}<u>g</u></b></div><div><em>ENERGY</em><b>${o.k!=null?Math.round(o.k):'—'}<u>kcal</u></b></div></div></div>`;
+const per=(o,g)=>({p:o.p!=null?(o.per100?o.p*g/100:o.p):0,k:o.k!=null?(o.per100?o.k*g/100:o.k):0});
 
 /* ---- R3: バーコード連続読み取り(Androidのみ) ---- */
 let scHnd=null,scBusy=false,scLast={},scSess=[],scFlT=0;
@@ -1540,6 +1576,27 @@ async function lookup(code){const H=NP&&NP.CapacitorHttp;if(!H)return{net:true};
   if(p100==null&&ps!=null)return{ok:1,name,p:ps,k:ks||0,snack};
   if(p100!=null)return{need:1,name,p100,k100,sq,snack};
   return{name,snack}}
+async function scanShoot(code,r){const B=BS();buzz(8);try{await B.stopScan()}catch(e){}
+  let o=null;try{o=await shootLabel()}catch(e){o=null}
+  try{await B.startScan({formats:['EAN_13','EAN_8','UPC_A','UPC_E']})}catch(e){}
+  if(o===null){popMiss(code,r);return}popOcr(code,r,o)}
+function popOcr(code,r,o){const pp=$('#scPop');let sn=!!r.snack;
+  if(!o.ok){pp.innerHTML=`<small>読み取れませんでした</small><h3>もう一度撮ってください</h3><p>明るい所で、栄養成分表示の枠がまっすぐ大きく写るように撮ってください。</p>
+    <div class="acts"><button type="button" id="spMan">手で入れる</button><button type="button" class="go" id="spRe">撮り直す</button></div>`;pp.hidden=false;
+    $('#spRe').onclick=()=>scanShoot(code,r);$('#spMan').onclick=()=>popMiss(code,r);buzz(20);return}
+  const pk=()=>{const g=+($('#spG')&&$('#spG').value)||0;return o.per100?per(o,g):per(o)};
+  pp.innerHTML=`<small>読み取りました</small><h3>${o.per100?'100g当たりの表示でした':'違っていたら直してください'}</h3>${o.per100?'<p>1袋が何gか入れてください(袋の「内容量」)。</p>':''}
+  ${ocrBox(o)}
+  ${o.per100?`<div class="in" style="margin-top:10px"><span class="lb">1袋</span><input class="n" id="spG" type="number" inputmode="decimal" value="${o.g||''}" placeholder="60"><b>g</b><span class="calc" id="spC"></span></div>`:''}
+  <div class="in" style="margin-top:10px"><input id="spN" placeholder="名前(例: チョコバー)" maxlength="24" value="${esc(r.name||'')}">${o.per100?'':`<input class="n hl" id="spP" type="number" inputmode="decimal" value="${o.p!=null?r1(o.p):''}"><b>g</b>`}</div>
+  <div class="acts"><button type="button" id="spS" class="${sn?'on':''}">お菓子</button><button type="button" id="spRe">撮り直す</button><button type="button" class="go" id="spOk">覚えて足す</button></div>`;pp.hidden=false;buzz(12);
+  const upd=()=>{const c=$('#spC');if(!c)return;const v=pk();c.textContent=(+$('#spG').value>0)?`→ P ${r1(v.p)}g · ${Math.round(v.k)}kcal`:''};if(o.per100){$('#spG').oninput=upd;upd()}
+  $('#spS').onclick=e=>{sn=!sn;e.currentTarget.classList.toggle('on',sn);buzz(6)};
+  $('#spRe').onclick=()=>scanShoot(code,{...r,snack:sn,name:$('#spN').value.trim()||r.name});
+  $('#spOk').onclick=()=>{const n=$('#spN').value.trim();if(!n){anim($('#spN'));buzz(20);return}
+    if(o.per100&&!(+$('#spG').value>0)){anim($('#spG'));buzz(20);return}
+    const v=pk();const pv=o.per100?v.p:(+$('#spP').value||0);
+    D.codes[code]={name:n,p:r1(pv),k:Math.round(v.k||0),snack:sn};popEnd(code);scAdd(code)}}
 function popEnd(code){$('#scPop').hidden=true;scLast[code]=Date.now();scBusy=false}
 function popQty(code,r){const pp=$('#scPop');
   pp.innerHTML=`<small>1袋は何g？</small><h3>${esc(r.name)}</h3><p>100gあたりの成分しか載っていない商品です。袋に書いてある内容量を入れてください。次からは聞きません。</p>
@@ -1550,8 +1607,10 @@ function popQty(code,r){const pp=$('#scPop');
   $('#spNo').onclick=()=>{popEnd(code);buzz(6)}}
 function popMiss(code,r){const pp=$('#scPop');let sn=!!r.snack;
   pp.innerHTML=`<small>${r.net?'通信できません':'見つからない'}</small><h3>${r.net?'ネットにつながっていません':'この商品は登録がありません'}</h3><p>名前とたんぱく質だけ入れてください(袋の栄養成分表示の「たんぱく質」)。次からは読むだけで出ます。</p>
+  ${OCR?`<button type="button" class="ocrb" id="spCam">${CAMI}成分表示を撮る</button><p class="or">または手で入れる</p>`:''}
   <div class="in"><input id="spN" placeholder="名前" maxlength="24" value="${esc(r.name||'')}"><input class="n" id="spP" type="number" inputmode="decimal" placeholder="P"><b>g</b></div>
   <div class="acts"><button type="button" id="spS" class="${sn?'on':''}">お菓子</button><button type="button" id="spNo">やめる</button><button type="button" class="go" id="spOk">覚えて足す</button></div>`;pp.hidden=false;
+  if(OCR)$('#spCam').onclick=()=>scanShoot(code,{...r,snack:sn,name:$('#spN').value.trim()||r.name});
   $('#spS').onclick=e=>{sn=!sn;e.currentTarget.classList.toggle('on',sn);buzz(6)};
   $('#spOk').onclick=()=>{const n=$('#spN').value.trim();if(!n){anim($('#spN'));buzz(20);return}
     D.codes[code]={name:n,p:r1(+$('#spP').value||0),k:0,snack:sn};popEnd(code);scAdd(code)};
