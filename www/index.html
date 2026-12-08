@@ -1078,7 +1078,7 @@ if(NP){
 .lf .two button.on{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--m1)}
 .lf .two button.on small{color:var(--ac)}
 .lf .two button:active,.lf .kinds button:active,.lf .pills button:active{transform:scale(.95)}
-.lf .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lf .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lf .kinds button{height:72px;border:2px solid var(--ink);border-radius:12px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;color:var(--ink);transition:transform .1s}
 .lf .kinds button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lf .kinds button small{font-family:var(--fd);font-size:9px;letter-spacing:.1em;color:var(--gray)}
@@ -1188,6 +1188,17 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
 #scUI .pop .acts button.go{margin-left:auto;background:var(--grad);border:0;color:var(--on);padding:0 22px}
 .mlb{position:absolute;top:12px;right:116px;z-index:2;width:50px;height:40px;display:grid;place-items:center;background:var(--paper);color:var(--ink);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);transition:transform var(--t-click,.12s) var(--ez),background .15s}
 .mlb:active{transform:scale(.9);background:var(--silver)}
+.mlb.due{clip-path:none;background:transparent}
+.mlb.due::before{content:"";position:absolute;inset:0;background:var(--paper);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);z-index:-1}
+.mlb.due::after{content:"";position:absolute;top:-4px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--m1);border:2px solid var(--ink);animation:rdot 1.6s ease-in-out infinite}
+.mlb.due:active::before{background:var(--silver)}
+@keyframes rdot{50%{transform:scale(1.2)}}
+.lf .rtab{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin:0 0 12px;background:var(--white)}
+.lf .rtab button{position:relative;height:44px;border:0;background:transparent;font:900 15px var(--fj);color:var(--ink);transition:background .15s}
+.lf .rtab button+button{border-left:2px solid var(--ink)}
+.lf .rtab button.on{background:var(--ink);color:var(--paper)}
+.lf .rtab button i{position:absolute;top:8px;margin-left:4px;width:8px;height:8px;border-radius:50%;background:var(--m1)}
+.lf .wnote{margin:12px 0 0;text-align:center;font:700 12px var(--fj);color:var(--gray)}
 .mlb svg{transition:transform .2s var(--ez)}.mlb:active svg{transform:rotate(-12deg)}
 .lf .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
 .lf .slots button{position:relative;height:58px;border:2px solid var(--ink);border-radius:10px;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font:900 14px var(--fj);color:var(--ink);transition:transform .1s}
@@ -1285,7 +1296,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 // 食事は習慣タスクではなく「食事ボタン」で記録する(朝・昼・間食・夜)
 const SL=[['am','朝','MORNING'],['noon','昼','LUNCH'],['snack','間食','SNACK'],['pm','夜','DINNER']];
 const slotAt=d=>{const h=d.getHours();return h<10?'am':h<15?'noon':h<18?'snack':'pm'};
-(()=>{let ch=false;D.habits.forEach(h=>{if(h.kind==='meal'&&!h.archived){h.archived=true;ch=true}});
+(()=>{let ch=false;D.habits.forEach(h=>{if((h.kind==='meal'||h.kind==='weight')&&!h.archived){h.archived=true;ch=true}});
   D.logs.forEach(l=>{if(l.kind==='meal'&&!l.slot){l.slot=l.at?slotAt(new Date(l.at)):'pm';ch=true}});if(ch)save()})();
 const hname=h=>h.kind==='study'?(h.subject||'勉強'):K[h.kind].jp;
 
@@ -1294,10 +1305,10 @@ function ensureToday(){
   if(!window.PTTasks)return;
   const t=today(),wd=new Date().getDay(),all=PTTasks.all();
   // 前の日のまま残った、カレンダーに置いていない習慣タスクは片付ける(記録は別に残っている)
-  const old=all.filter(z=>z.hab&&((z.hab.date<t&&!z.day)||(z.hab.kind==='meal'&&!z.done))).map(z=>z.id);
+  const old=all.filter(z=>z.hab&&((z.hab.date<t&&!z.day)||((z.hab.kind==='meal'||z.hab.kind==='weight')&&!z.done))).map(z=>z.id);
   if(old.length)PTTasks.remove(old);
   for(const h of D.habits){
-    if(h.archived||h.kind==='meal'||!h.days.includes(wd))continue;
+    if(h.archived||h.kind==='meal'||h.kind==='weight'||!h.days.includes(wd))continue;
     if(D.skips&&D.skips[h.id+'|'+t])continue;
     if(PTTasks.all().some(z=>z.hab&&z.hab.hid===h.id&&(z.hab.date===t||z.day===t)))continue;
     PTTasks.add({title:hname(h),cat:'lemon',dur:h.kind==='work'?180:h.kind==='study'?60:30,hab:{hid:h.id,kind:h.kind,date:t}});
@@ -1306,7 +1317,7 @@ function ensureToday(){
 
 /* ---- ADD ---- */
 let at='one',ak='study',aSub='英語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
-$('#laKind').innerHTML=KS.filter(k=>k!=='meal').map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
+$('#laKind').innerHTML=KS.filter(k=>k!=='meal'&&k!=='weight').map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
 $('#laDays').innerHTML=DW.split('').map((d,i)=>`<button type="button" data-d="${i}">${d}</button>`).join('');
 const TIPS={study:'トレイには科目名で出ます。完了するとき、カレンダーに置いた時間がその科目の勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
 function paintAdd(){
@@ -1384,13 +1395,19 @@ function mealLog(slot){return D.logs.find(l=>l.kind==='meal'&&l.date===cur.date&
 function persistMeal(){if(!cur||cur.kind!=='meal'||!cur.slot)return;const o=mealLog(cur.slot);
   D.logs=D.logs.filter(l=>l!==o);if(foods.length)D.logs.push({id:o?o.id:uid(),kind:'meal',habitId:null,taskId:null,date:cur.date,slot:cur.slot,at:o?o.at:new Date().toISOString(),foods:foods.map(f=>({...f}))});save()}
 function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false};arm=-1}
-function openMeal(){const n=new Date();editOnly=true;scanErr='';
-  cur={kind:'meal',date:today(),now:slotAt(n),task:null,h:{}};loadSlot(cur.now);
-  $('#ldE').textContent=`MEAL — ${n.getMonth()+1}/${n.getDate()} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()]}`;$('#ldT').textContent='食事の記録';
-  $('#ldOk').hidden=true;$('#ldNo').textContent='閉じる';$('#ldNo').classList.remove('del');
+// 記録ボタン: 食事 / 体重(どちらもタスクではなく記録)
+const wLast=()=>D.logs.filter(l=>l.kind==='weight').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at<b.at?-1:1)).pop();
+const wToday=()=>D.logs.find(l=>l.kind==='weight'&&l.date===today());
+function setRec(tab){const n=new Date();scanErr='';
+  if(tab==='weight'){const l=wToday()||wLast();cur={kind:'weight',date:today(),task:null,h:{}};val=l?l.kg:60;$('#ldOk').hidden=false;$('#ldOk').textContent=wToday()?'上書き':'保存'}
+  else{cur={kind:'meal',date:today(),now:slotAt(n),task:null,h:{}};loadSlot(cur.now);$('#ldOk').hidden=true}}
+function openMeal(tab){const n=new Date();editOnly=true;setRec(tab==='weight'?'weight':'meal');
+  $('#ldE').textContent=`RECORD — ${n.getMonth()+1}/${n.getDate()} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()]}`;$('#ldT').textContent='記録';
+  $('#ldNo').textContent='閉じる';$('#ldNo').classList.remove('del');
   body();$('#lfDone').classList.add('show');openedAt=Date.now();buzz(8)}
+function recDot(){const b=$('#mealBtn');if(!b)return;const used=D.logs.some(l=>l.kind==='weight')||D.habits.some(h=>h.kind==='weight');b.classList.toggle('due',used&&!wToday())}
 function openDone(d,only){
-  if(d.hab&&d.hab.kind==='meal'){openMeal();return}
+  if(d.hab&&(d.hab.kind==='meal'||d.hab.kind==='weight')){openMeal(d.hab.kind);return}
   editOnly=!!only;$('#ldOk').hidden=false;$('#ldNo').classList.add('del');
   const h=D.habits.find(x=>x.id===d.hab.hid)||{kind:d.hab.kind,subject:'',topic:''};
   cur={task:d,h,kind:d.hab.kind,date:d.day||d.hab.date};
@@ -1425,6 +1442,8 @@ function body(){const k=cur.kind,t=cur.task;let h='';
     ${fx.open?`<div class="fin"><input id="fxN" placeholder="名前(例: 卵)" value="${esc(fx.name)}" maxlength="24"><input id="fxP" type="number" inputmode="decimal" placeholder="P g" value="${esc(fx.p)}"></div>
     <div class="fin2"><button type="button" id="fxS" class="${fx.snack?'on':''}">お菓子</button><button type="button" class="go" id="fxGo">足す</button></div>`:''}
     <div class="tot${tg?'':' one'}">${tg?`<div class="pbar"><p>${cur.slot?'TODAY':'PROTEIN'}<b>${r1(tot)} / ${tg}g</b></p><div><i style="width:${Math.min(100,tot/tg*100)}%"></i></div></div>`:''}<div class="k"><small>ENERGY</small><b>${Math.round(kc)}<em>kcal</em></b></div></div>`}
+  if(!cur.task){h=`<div class="rtab"><button type="button" data-rtab="meal" class="${cur.kind==='meal'?'on':''}">食事</button><button type="button" data-rtab="weight" class="${cur.kind==='weight'?'on':''}">体重${D.logs.some(l=>l.kind==='weight')&&!wToday()?'<i></i>':''}</button></div>`+h;
+    if(cur.kind==='weight'){const l=wLast(),t=wToday();h+=`<p class="wnote">${t?`今日は${t.kg}kgで記録済み。変えるときは上書き`:l?`前回 ${+l.date.slice(5,7)}/${+l.date.slice(8)} ${l.kg}kg`:'はじめての記録です'}</p>`}}
   $('#ldB').innerHTML=h;
   const n=$('#ldNew');if(n){n.focus();const go=()=>{const v=n.value.trim();adding=null;if(v){if(!D.exercises.includes(v))D.exercises.push(v);save();sets.push({ex:v,w:20,r:10})}body()};n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});n.addEventListener('blur',go)}
 }
@@ -1441,6 +1460,7 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.rm){sets.splice(+b.dataset.rm,1);body();buzz(8);return}
   if(b.dataset.dup!=null){const l=sets[sets.length-1];sets.push({...l});body();buzz(8);return}
   if(b.id==='fxS'){fx.snack=!fx.snack;b.classList.toggle('on',fx.snack);buzz(6);return}
+  if(b.dataset.rtab){if(b.dataset.rtab!==cur.kind){if(cur.kind==='meal')persistMeal();setRec(b.dataset.rtab);body();buzz(6)}return}
   if(b.dataset.slot){if(b.dataset.slot!==cur.slot){persistMeal();loadSlot(b.dataset.slot);body();buzz(6)}return}
   if(b.id==='fxScan'){scanStart();return}
   if(b.id==='fxMan'){fx.open=!fx.open;body();buzz(6);if(fx.open)setTimeout(()=>{const n=$('#fxN');n&&n.focus()},60);return}
@@ -1450,9 +1470,10 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.fd!=null){const i=+b.dataset.fd;if(arm===i){foods.splice(i,1);arm=-1;buzz(12)}else{arm=i;clearTimeout(armT);armT=setTimeout(()=>{if(arm===i){arm=-1;if($('#lfDone').classList.contains('show'))body()}},2500);buzz(6)}body()}
 });
 const closeDone=()=>{$('#lfDone').classList.remove('show');adding=null};
-$('#ldNo').addEventListener('click',()=>{if(cur.kind==='meal'&&!cur.task){if(fx.open&&fx.name.trim())addFood({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
+$('#ldNo').addEventListener('click',()=>{if(cur.kind==='weight'&&!cur.task){closeDone();return}if(cur.kind==='meal'&&!cur.task){if(fx.open&&fx.name.trim())addFood({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
 $('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){if(!cur.task){$('#ldNo').click();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
 $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
+  if(!t&&k==='weight'){const o=wToday();D.logs=D.logs.filter(l=>l!==o);D.logs.push({id:o?o.id:uid(),kind:'weight',habitId:null,taskId:null,date:today(),at:new Date().toISOString(),kg:val});save();closeDone();recDot();buzz([10,30,10]);return}
   const L={id:uid(),kind:k,habitId:cur.h.id||null,taskId:t.id,date:cur.date,at:new Date().toISOString()};
   if(k==='study'){if(!val){anim($('#ldV'));buzz(20);return}Object.assign(L,{minutes:val,subject:cur.h.subject||''})}
   else if(k==='work'){if(!val){anim($('#ldV'));buzz(20);return}L.minutes=val}
@@ -1529,8 +1550,10 @@ function popMiss(code,r){const pp=$('#scPop');let sn=!!r.snack;
 
 /* ---- 食事ボタン(ヘッダー、日付の矢印の左) ---- */
 (()=>{const c=document.querySelector('header .ctl');if(!c)return;const b=document.createElement('button');b.className='mlb';b.id='mealBtn';b.type='button';b.setAttribute('aria-label','食事を記録');
-  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3 12h18c0 5-4 8.5-9 8.5S3 17 3 12z"/><path d="M12 9.5L19.5 3M8.5 9L15 2.5"/></svg>';
-  c.parentNode.insertBefore(b,c);b.addEventListener('click',openMeal)})();
+  b.setAttribute('aria-label','食事・体重を記録');
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M14 3H5v18h14V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4"/></svg>';
+  c.parentNode.insertBefore(b,c);b.addEventListener('click',()=>openMeal());recDot();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recDot()})})();
 
 /* ---- R3: 設定シートに たんぱく質の目標 ---- */
 (()=>{const bk=document.querySelector('#bkHome section.bk');if(!bk)return;
