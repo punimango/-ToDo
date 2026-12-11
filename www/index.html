@@ -1620,6 +1620,16 @@ function popMiss(code,r){const pp=$('#scPop');let sn=!!r.snack;
     D.codes[code]={name:n,p:r1(+$('#spP').value||0),k:0,snack:sn};popEnd(code);scAdd(code)};
   $('#spNo').onclick=()=>{popEnd(code);buzz(6)}}
 
+/* ---- 閉じたシートに入力の焦点が残ってキーボードが出るのを防ぐ ---- */
+(()=>{const isIn=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
+  const open=e=>!!e.closest('.ov.show,#scUI:not([hidden]),.show');
+  const drop=()=>{const e=document.activeElement;if(isIn(e)&&!open(e))e.blur()};
+  new MutationObserver(ms=>{for(const m of ms)if(m.target.classList&&m.target.classList.contains('ov')&&!m.target.classList.contains('show')&&m.target.contains(document.activeElement)){document.activeElement.blur()}})
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(isIn(a)&&!open(a)){a.blur();return}
+    if(isIn(a)&&!e.target.closest('input,textarea,select,label')&&!a.closest('.ov.show')?.contains(e.target))a.blur()},true);
+  document.addEventListener('visibilitychange',drop)})();
+
 /* ---- 食事ボタン(ヘッダー、日付の矢印の左) ---- */
 (()=>{const c=document.querySelector('header .ctl');if(!c)return;const b=document.createElement('button');b.className='mlb';b.id='mealBtn';b.type='button';b.setAttribute('aria-label','食事を記録');
   b.setAttribute('aria-label','食事・体重を記録');
