@@ -469,7 +469,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <div class="thg si" style="--i:2" id="thg"></div>
     <p class="tnote si" style="--i:3">押すとすぐ全体の色が変わります。予定の色は変わりません。</p>
     <section class="bk si" style="--i:4" aria-label="バックアップ">
-      <p class="eb">DATA — 03<span id="appVer" style="float:right;letter-spacing:.12em"></span></p>
+      <p class="eb">DATA — 04<span id="appVer" style="float:right;letter-spacing:.12em"></span></p>
       <h3>BACKUP / RESTORE</h3>
       <div class="bk-st" id="bkSt"><span class="lamp"></span><span id="bkStT">まだバックアップしていません</span><em id="bkCnt"></em></div>
       <div class="bk-row">
@@ -735,7 +735,7 @@ function down(e){
   if(h){if(e.cancelable)e.preventDefault();startResize(h.closest('.ev'),p,h.hasAttribute('data-rt')?'t':'b');return}
   if(tg.closest('.grab,.trayhd,.hint')&&!tg.closest('#add')){cancelAnimationFrame(traf);ts={y:p.y,y0:ty,st:tState,moved:false,hist:[[p.y,performance.now()]]};return}
   const el=tg.closest('.ev,.chip');
-  if(!el){if(tg.closest('#scroller'))sw={x:p.x,y:p.y,col:hadDial?null:tg.closest('.col')};return}
+  if(!el){if(tg.closest('#scroller'))sw={x:p.x,y:p.y,col:hadDial||tg.closest('.gev')?null:tg.closest('.col')};return}
   const ck=!!tg.closest('[data-ck]');
   press={el,ck,x:p.x,y:p.y,timer:ck?0:setTimeout(()=>{if(press)startDrag(press.el,press.x,press.y)},260)};
 }
@@ -2002,5 +2002,129 @@ try{const f=LS.getItem(FLASH);if(f){LS.removeItem(FLASH);const o=JSON.parse(f);s
 status();
 })();
 </script>
+<style id="gcal-css">
+/* Googleカレンダー同期(スマホのカレンダー経由) */
+.gev{position:absolute;left:3px;right:3px;z-index:0;border:2px solid var(--steel);border-radius:var(--r-ev,10px);background:repeating-linear-gradient(-45deg,#EDEAE3 0 6px,#E2DED6 6px 12px);color:var(--steel);padding:3px 6px;font:700 10.5px/1.3 var(--fj);overflow:hidden;-webkit-user-select:none;user-select:none}
+.gev b{display:block;color:var(--ink);font:900 12px/1.25 var(--fj);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gev.sh b{display:inline}
+.gev i{font-style:normal;font-family:var(--fd);font-size:9px;letter-spacing:.12em;background:var(--steel);color:var(--paper);padding:1px 4px 0;margin-right:4px}
+.gev.tap{animation:gtap .3s}@keyframes gtap{40%{transform:translateX(3px)}70%{transform:translateX(-2px)}}
+.ev .gs{position:absolute;right:5px;bottom:3px;width:12px;height:12px;opacity:.65;pointer-events:none}
+.gcal{margin-top:14px}
+.gcal h3{margin:0 0 8px}
+.gcal .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--white);border:2px solid var(--ink);padding:10px 12px;font:900 14px var(--fj)}
+.gcal .tg{flex:none;width:54px;height:30px;border:2px solid var(--ink);border-radius:15px;background:var(--silver);position:relative;padding:0;transition:background .2s}
+.gcal .tg::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--white);border:2px solid var(--ink);transition:left .2s var(--ez)}
+.gcal .tg.on{background:var(--grad)}.gcal .tg.on::after{left:24px}
+.gcal .glb{margin:12px 0 6px;font:900 12px var(--fj);color:var(--steel)}
+.gcal select{width:100%;height:44px;border:2px solid var(--ink);background:var(--white);font:900 14px var(--fj);padding:0 10px;box-shadow:3px 3px 0 var(--ink);color:var(--ink);border-radius:0}
+.gcal .gck{display:flex;align-items:center;gap:10px;width:100%;padding:7px 0;border:0;background:none;font:900 14px var(--fj);color:var(--ink);text-align:left}
+.gcal .gck::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--ink);background:var(--white)}
+.gcal .gck.on::before{background:var(--ink);box-shadow:inset 0 0 0 3px var(--white)}
+.gcal .gck s{text-decoration:none;width:10px;height:10px;border-radius:50%;flex:none}
+.gcal .gst{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:700 11.5px/1.6 var(--fj);color:var(--gray)}
+.gcal .gst button{margin-left:auto;flex:none;height:34px;padding:0 12px;border:2px solid var(--ink);background:var(--white);font:900 12px var(--fj)}
+.gcal .gst button:active{transform:scale(.95)}
+.gcal .gerr{color:var(--m1)}
+</style>
+<script id="gcal">
+(()=>{
+const NP=(()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?(C.Plugins||{}):null})();
+const CAL=NP&&NP.CapacitorCalendar;
+const KEY='punitodo-gcal-v1',$=s=>document.querySelector(s);
+const buzz=ms=>{try{NP&&NP.Haptics?NP.Haptics.impact({style:'LIGHT'}):navigator.vibrate&&navigator.vibrate(ms||8)}catch(e){}};
+let G={on:false,cal:'',show:null,map:{},last:0,err:''};
+try{Object.assign(G,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+let cals=[],ext=[],busy=false,again=false,tmr=0;
+const pad=n=>String(n).padStart(2,'0');
+const ms=(day,min)=>{const[y,m,d]=day.split('-').map(Number);return new Date(y,m-1,d,0,min).getTime()};
+const dk=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const mins=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+const ttl=t=>(t.done?'✓ ':'')+t.title;
+const sig=t=>[t.day,t.start,t.dur,ttl(t)].join('|');
+async function perm(){if(!CAL)return false;try{const r=await CAL.requestFullCalendarAccess();return r&&r.result==='granted'}catch(e){return false}}
+async function loadCals(){try{cals=((await CAL.listCalendars()).result||[]).filter(c=>c&&c.id)}catch(e){cals=[]}
+  const w=cals.filter(c=>c.allowsContentModifications!==false&&!c.isImmutable);
+  if(!G.cal||!cals.some(c=>c.id===G.cal)){const g=w.find(c=>/@gmail\.com|@/.test(c.accountName||c.ownerAccount||''))||w[0];G.cal=g?g.id:''}
+  if(!G.show)G.show=cals.filter(c=>c.visible!==false&&!/holiday|祝日/i.test((c.title||'')+(c.accountName||''))).map(c=>c.id)}
+async function sync(why){
+  if(!CAL||!G.on||!window.PTTasks)return;
+  if(busy){again=true;return}busy=true;G.err='';
+  try{
+    if(!cals.length)await loadCals();
+    if(!G.cal)throw new Error('書き込めるカレンダーがありません');
+    const now=Date.now(),from=now-14*864e5,to=now+60*864e5;
+    let all=[];try{all=(await CAL.listEventsInRange({from,to})).result||[]}catch(e){all=[]}
+    const byId={};all.forEach(e=>byId[e.id]=e);
+    const tasks=PTTasks.all(),tmap={};tasks.forEach(t=>tmap[t.id]=t);
+    // 1) アプリで消した/トレイに戻したタスク → Googleから消す
+    for(const id of Object.keys(G.map)){const m=G.map[id],t=tmap[id];
+      if(!t||!t.day){try{await CAL.deleteEvent({id:m.eid})}catch(e){}delete G.map[id]}}
+    // 2) 置いてあるタスク
+    for(const t of tasks){if(!t.day)continue;const m=G.map[t.id],s=ms(t.day,t.start),e=s+t.dur*6e4;
+      if(!m){try{const r=await CAL.createEvent({calendarId:G.cal,title:ttl(t),startDate:s,endDate:e,description:'ぷにっとToDo'+(t.memo?'\n'+t.memo:'')});
+          if(r&&r.id)G.map[t.id]={eid:String(r.id),sig:sig(t),es:s,ee:e,et:ttl(t)}}catch(x){}continue}
+      if(sig(t)!==m.sig){try{await CAL.modifyEvent({id:m.eid,title:ttl(t),startDate:s,endDate:e,description:'ぷにっとToDo'+(t.memo?'\n'+t.memo:'')});Object.assign(m,{sig:sig(t),es:s,ee:e,et:ttl(t)})}catch(x){}continue}
+      let ev=byId[m.eid];if(!ev&&m.es>=from&&m.es<=to){try{ev=(await CAL.getEventById({id:m.eid})).event}catch(x){ev=undefined}}
+      if(ev===null){delete G.map[t.id];PTTasks.update(t.id,{day:null});continue}  // Googleで消された → トレイへ
+      if(ev&&(ev.startDate!==m.es||ev.endDate!==m.ee||ev.title!==m.et)){
+        const day=dk(ev.startDate),st=mins(ev.startDate),dur=Math.max(15,Math.round((ev.endDate-ev.startDate)/6e4));
+        const title=(ev.title||'').replace(/^✓ /,'')||t.title;
+        const nt={...t,day,start:st,dur,title};Object.assign(m,{sig:sig(nt),es:ev.startDate,ee:ev.endDate,et:ev.title});
+        PTTasks.update(t.id,{day,start:st,dur,title})}}
+    // 3) アプリに出すGoogleの予定(自分のタスクの分は除く)
+    const mine=new Set(Object.values(G.map).map(m=>m.eid));
+    ext=all.filter(e=>!mine.has(String(e.id))&&!e.isAllDay&&(!G.show||G.show.includes(e.calendarId))&&!/^ぷにっとToDo/.test(e.description||''));
+    G.last=Date.now();
+  }catch(e){G.err=(e&&e.message)||'同期できませんでした'}
+  save();busy=false;draw();paintSet();
+  if(again){again=false;sync('again')}}
+const soon=()=>{clearTimeout(tmr);tmr=setTimeout(()=>sync('change'),1200)};
+// カレンダーにGoogleの予定を描く
+function draw(){
+  document.querySelectorAll('.gev').forEach(e=>e.remove());
+  document.querySelectorAll('#grid .ev').forEach(el=>{const on=G.on&&G.map[el.dataset.id];let g=el.querySelector('.gs');
+    if(on&&!g){el.insertAdjacentHTML('beforeend','<svg class="gs" viewBox="0 0 24 24" aria-label="Googleカレンダーと同期済み"><path fill="currentColor" d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2.3-2.3A5 5 0 0 0 7 12zM20 12a8 8 0 0 1-14 5l-2 2v-6h6l-2.3 2.3A5 5 0 0 0 17 12z"/></svg>')}
+    if(!on&&g)g.remove()});
+  if(!G.on||!ext.length)return;
+  const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||48,S=6*60;
+  document.querySelectorAll('#grid .col').forEach(c=>{const k=c.dataset.day;if(!k)return;
+    ext.filter(e=>dk(e.startDate)===k).forEach(e=>{const s=Math.max(S,mins(e.startDate)),en=dk(e.endDate)===k?mins(e.endDate):24*60,d=Math.max(15,en-s);if(en<=S)return;
+      const tm=`${Math.floor(s/60)}:${pad(s%60)}–${Math.floor(en/60)}:${pad(en%60)}`,el=document.createElement('div');
+      el.className='gev'+(d<=45?' sh':'');el.style.top=((s-S)/60*h+1)+'px';el.style.height=Math.max(20,d/60*h-3)+'px';
+      el.innerHTML=d<=45?`<i>GCAL</i><b></b> ${tm}`:`<i>GCAL</i>${tm}<b></b>`;el.querySelector('b').textContent=e.title||'(予定)';
+      el.addEventListener('click',x=>{x.stopPropagation();el.classList.remove('tap');void el.offsetWidth;el.classList.add('tap');buzz(20)});
+      c.prepend(el)})})}
+document.addEventListener('punitodo:render',()=>{draw();if(G.on)soon()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.on)sync('open')});
+// 設定シート
+let sec=null;
+function paintSet(){if(!sec)return;
+  const t=G.last?new Date(G.last):null;
+  sec.innerHTML=`<p class="eb">CALENDAR — 03</p><h3>GOOGLE CALENDAR</h3>
+  <div class="grow"><span>Googleカレンダーと同期</span><button type="button" class="tg${G.on?' on':''}" id="gcOn" aria-label="同期のON/OFF"></button></div>
+  ${!CAL?'<p class="gst">Androidのアプリだけで使えます。</p>':G.on?`<p class="glb">タスクを書き込むカレンダー</p><select id="gcCal">${cals.filter(c=>c.allowsContentModifications!==false&&!c.isImmutable).map(c=>`<option value="${c.id}"${c.id===G.cal?' selected':''}></option>`).join('')}</select>
+  <p class="glb">アプリに出すカレンダー</p><div id="gcShow">${cals.map(c=>`<button type="button" class="gck${G.show&&G.show.includes(c.id)?' on':''}" data-c="${c.id}"><s style="background:${c.color||'#999'}"></s><span></span></button>`).join('')}</div>
+  <p class="gst ${G.err?'gerr':''}">${G.err?G.err:t?`最後に同期 ${t.getHours()}:${pad(t.getMinutes())}`:'まだ同期していません'}<button type="button" id="gcNow">今すぐ同期</button></p>`:(G.err?`<p class="gst gerr">${G.err}</p>`:'')+'<p class="gst">ONにすると、カレンダーに置いたタスクがGoogleカレンダーに出て、Googleの予定がアプリにも出ます。初回だけカレンダーの許可を聞かれます。</p>'}`;
+  const sel=sec.querySelector('#gcCal');if(sel)[...sel.options].forEach(o=>{const c=cals.find(x=>x.id===o.value);o.textContent=(c&&(c.title||c.accountName))||o.value});
+  sec.querySelectorAll('.gck').forEach(b=>{const c=cals.find(x=>x.id===b.dataset.c);b.querySelector('span').textContent=c?(c.title||c.accountName||c.id):b.dataset.c})}
+(()=>{const bk=document.querySelector('#bkHome section.bk');if(!bk)return;
+  sec=document.createElement('section');sec.className='bk gcal si';sec.style.setProperty('--i',4);bk.parentNode.insertBefore(sec,bk);paintSet();
+  sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='gcOn'){buzz(8);if(G.on){G.on=false;save();ext=[];draw();paintSet();return}
+      if(!CAL)return;if(!(await perm())){G.err='カレンダーの許可がないので同期できません';paintSet();return}
+      G.on=true;await loadCals();save();paintSet();sync('on');return}
+    if(b.id==='gcNow'){buzz(8);cals=[];sync('manual');return}
+    if(b.dataset.c){const id=b.dataset.c;G.show=G.show||[];G.show=G.show.includes(id)?G.show.filter(x=>x!==id):[...G.show,id];save();b.classList.toggle('on');buzz(6);sync('show')}});
+  sec.addEventListener('change',e=>{if(e.target.id==='gcCal'){const old=G.cal;G.cal=e.target.value;
+    // 書き込み先を変えたら、前のカレンダーの分は消して新しい方に作り直す
+    (async()=>{for(const id of Object.keys(G.map)){try{await CAL.deleteEvent({id:G.map[id].eid})}catch(x){}}G.map={};save();sync('cal')})();buzz(8)}});
+})();
+window.PTGcal={sync,state:()=>G,ext:()=>ext};
+if(G.on)setTimeout(()=>sync('start'),800);
+})();
+</script>
+
 </body>
 </html>
