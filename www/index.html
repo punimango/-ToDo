@@ -1373,7 +1373,7 @@ function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();con
   if(v&&kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;save()}
   paintAdd()}
 let col='mint',colT=false;
-function openAdd(m,t,sl){mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode!=='edit')setTimeout(()=>$('#laName').focus(),250)}
+function openAdd(m,t,sl){mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode==='add')setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
@@ -1626,7 +1626,9 @@ function popMiss(code,r){const pp=$('#scPop');let sn=!!r.snack;
 (()=>{const isIn=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
   const open=e=>!!e.closest('.ov.show,#scUI:not([hidden]),.show');
   const drop=()=>{const e=document.activeElement;if(isIn(e)&&!open(e))e.blur()};
-  new MutationObserver(ms=>{for(const m of ms)if(m.target.classList&&m.target.classList.contains('ov')&&!m.target.classList.contains('show')&&m.target.contains(document.activeElement)){document.activeElement.blur()}})
+  new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(!t.classList||!t.classList.contains('ov')||t.classList.contains('show'))continue;
+      if(t.contains(document.activeElement))document.activeElement.blur();
+      if(t.id==='lfAdd'||t.id==='sheet')document.querySelectorAll('.ph.tap').forEach(e=>e.remove())}})
     .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(isIn(a)&&!open(a)){a.blur();return}
     if(isIn(a)&&!e.target.closest('input,textarea,select,label')&&!a.closest('.ov.show')?.contains(e.target))a.blur()},true);
