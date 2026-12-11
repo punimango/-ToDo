@@ -1131,7 +1131,7 @@ if(NP){
 .lf .fin2 button.on{background:var(--ink);color:var(--paper)}
 .lf .fin2 button.go{margin-left:auto;background:var(--grad);border:0;color:var(--on);padding:0 18px}
 .lf .pbar{margin-top:12px}
-.lf .when{margin:0 0 10px;font:900 14px var(--fj);background:var(--paper2);padding:8px 12px;border-radius:10px}
+.lf .when{margin:2px 0 12px;font-family:var(--fd);font-size:15px;padding:5px 12px 4px}
 .lf .addset.sure{background:var(--ink);color:var(--paper);border-style:solid}
 #laDel{margin-top:14px}
 .lf .pbar p{margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--fd);font-size:12px;letter-spacing:.1em}
@@ -1196,6 +1196,7 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
 #scUI .pop .acts button.go{margin-left:auto;background:var(--grad);border:0;color:var(--on);padding:0 22px}
 .mlb{position:absolute;top:12px;right:116px;z-index:2;width:50px;height:40px;display:grid;place-items:center;background:var(--paper);color:var(--ink);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);transition:transform var(--t-click,.12s) var(--ez),background .15s}
 .mlb:active{transform:scale(.9);background:var(--silver)}
+@media (max-width:350px){.mlb{top:60px;right:112px}}
 .mlb.due{clip-path:none;background:transparent}
 .mlb.due::before{content:"";position:absolute;inset:0;background:var(--paper);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);z-index:-1}
 .mlb.due::after{content:"";position:absolute;top:-4px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--m1);border:2px solid var(--ink);animation:rdot 1.6s ease-in-out infinite}
@@ -1347,7 +1348,8 @@ function paintAdd(){
   $('#laE').textContent=ed?'EDIT':mode==='slot'?'ADD — TIME':'ADD';
   $('#laH').textContent=ed?(edT.hab?'今日の習慣':'タスクを編集'):'なにを追加する？';
   $('#laTyp').hidden=ed||mode==='slot';
-  $('#laSlot').hidden=mode!=='slot';
+  $('#laSlot').hidden=!(mode==='slot'||(ed&&edT.day));
+  if(ed&&edT.day){const[y,m,d]=edT.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(edT.start)}〜${tm(edT.start+(edT.dur||60))}`}
   if(mode==='slot'){const[y,m,d]=slot.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(slot.start)}〜${tm(slot.start+60)} に追加`}
   $('#laOneTip').hidden=ed||mode==='slot';  $('#laHabEd').hidden=!(ed&&edT.hab);$('#laDel').hidden=!(ed&&!edT.hab);$('#laMemoW').hidden=!(ed||mode==='slot'||at==='one');$('#laColW').hidden=false;if(!colT&&!ed)col=at==='habit'?'lemon':'mint';document.querySelectorAll('#laCols .sw').forEach(b=>b.classList.toggle('on',b.dataset.lc===col));
   $('#laDel').textContent=delSure?'もう一度押すと消えます':'このタスクを消す';$('#laDel').classList.toggle('sure',delSure);
