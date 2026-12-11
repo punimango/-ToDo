@@ -1371,7 +1371,7 @@ function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();con
   if(v&&kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;save()}
   paintAdd()}
 let col='mint',colT=false;
-function openAdd(m,t,sl){mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(!(edT&&edT.hab))setTimeout(()=>$('#laName').focus(),250)}
+function openAdd(m,t,sl){mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode!=='edit')setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
