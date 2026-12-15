@@ -1066,6 +1066,16 @@ if(NP){
 <style id="life-css">
 /* ===== 作り直しR1: 習慣タスク・ADD・完了の記録(既存CSSと分離) ===== */
 .lf #laCols{margin-bottom:4px}.lf #laCols .sw{max-height:44px;border-radius:0;padding:0}
+.lf label .favtg{margin-left:auto;order:3;height:26px;padding:0 10px;border:2px solid var(--ink);background:var(--white);font:900 11px var(--fj);letter-spacing:0}
+.lf .favs{margin-bottom:6px}
+.lf .favs .fav{background:var(--paper);display:inline-flex;align-items:center;gap:7px;position:relative}
+.lf .favs .fav s{width:12px;height:12px;border:2px solid var(--ink);background:var(--c,var(--white));flex:none}
+.lf .favs .fav.ed{animation:fwig .5s ease-in-out infinite alternate}
+.lf .favs .fav em{font-style:normal;font-family:var(--fd);font-size:13px;color:var(--m1);margin-left:2px}
+@keyframes fwig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.lf .favsv{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:10px 12px;border:2px dashed var(--ink);background:transparent;font:900 13.5px var(--fj);color:var(--ink);text-align:left}
+.lf .favsv i{width:18px;height:18px;flex:none;background:var(--silver);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .2s,transform .2s var(--ez)}
+.lf .favsv.on{border-style:solid;background:var(--ink);color:var(--paper)}.lf .favsv.on i{background:var(--ac);transform:rotate(72deg) scale(1.1)}
 .lf .hb-in{display:block;width:100%;height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:700 16px var(--fj);padding:0 14px;box-shadow:4px 4px 0 var(--ink);outline:none}
 .lf .hb-in:focus{box-shadow:4px 4px 0 var(--m1)}
 .lf .hb-in.er{border-color:var(--err);box-shadow:4px 4px 0 var(--err)}
@@ -1245,6 +1255,7 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
     <p class="when" id="laSlot" hidden></p>
     <div class="two" id="laTyp"><button type="button" data-t="one">単発<small>1回だけ</small></button><button type="button" data-t="habit">習慣<small>くり返す</small></button></div>
     <div id="laOne">
+      <div id="laFavW" hidden><label>SAVED / よく使う<button type="button" class="favtg" id="laFavEd">整理</button></label><div class="pills favs" id="laFavs"></div></div>
       <label>NAME / 名前</label>
       <input class="hb-in" id="laName" placeholder="レポートを出す" autocomplete="off" maxlength="40">
       <p class="err" id="laErr"></p>
@@ -1257,6 +1268,7 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
     </div>
     <div id="laColW"><label>COLOR / 色</label><div class="sws" id="laCols"><button type="button" class="sw c-pink" data-lc="pink" aria-label="オレンジ"></button><button type="button" class="sw c-mint" data-lc="mint" aria-label="シアン"></button><button type="button" class="sw c-peach" data-lc="peach" aria-label="イエロー"></button><button type="button" class="sw c-lav" data-lc="lav" aria-label="シルバー"></button><button type="button" class="sw c-lemon" data-lc="lemon" aria-label="ホワイト"></button><button type="button" class="sw c-sky" data-lc="sky" aria-label="ブルー"></button></div></div>
     <div id="laMemoW"><label>MEMO / メモ</label><textarea class="hb-in" id="laMemo" rows="3" maxlength="500" placeholder="持ち物・場所・URLなど(なくてもOK)"></textarea></div>
+    <button type="button" class="favsv" id="laFavSv" hidden><i></i><span>よく使うタスクに保存</span></button>
     <button type="button" class="addset" id="laDel" hidden>このタスクを消す</button>
     <div id="laHab">
       <label>KIND / 種類</label>
@@ -1264,8 +1276,6 @@ html.pt-scan body>*:not(#scUI){visibility:hidden!important}
       <div id="laStudy">
         <label>SUBJECT / 科目</label><div class="pills" id="laSub"></div>
       </div>
-      <label>DAYS / 曜日</label>
-      <div class="seg d7" id="laDays"></div>
       <p class="tip" id="laTip"></p>
       <div class="mine" id="laMine"></div>
     </div>
@@ -1311,7 +1321,7 @@ const KS=Object.keys(K),DW='日月火水木金土';
 const tm=m=>`${Math.floor(m/60)}:${pad(m%60)}`;
 
 /* ---- 保存 ---- */
-let D={schema:1,settings:{proteinTarget:60},subjects:{'国語':['古文','現代文'],'英語':['文法','英単語'],'数学':[]},exercises:['ベンチプレス','スクワット','デッドリフト'],habits:[],logs:[],foods:[],codes:{}};
+let D={schema:1,settings:{proteinTarget:60},subjects:{'国語':['古文','現代文'],'英語':['文法','英単語'],'数学':[]},exercises:['ベンチプレス','スクワット','デッドリフト'],habits:[],logs:[],foods:[],codes:{},favs:[]};
 (()=>{let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(!s)return;
   try{const o=JSON.parse(s);if(o&&o.schema===1&&Array.isArray(o.habits)&&Array.isArray(o.logs)){D=Object.assign(D,o);return}throw 0}
   catch(e){try{localStorage.setItem(KEY+'-broken-'+Date.now(),s)}catch(_){}}})();
@@ -1324,34 +1334,44 @@ const slotAt=d=>{const h=d.getHours();return h<10?'am':h<15?'noon':h<18?'snack':
 const hname=h=>h.kind==='study'?(h.subject||'勉強'):K[h.kind].jp;
 
 /* ---- 毎日の習慣タスク(トレイに出す) ---- */
-function ensureToday(){
-  if(!window.PTTasks)return;
-  const t=today(),wd=new Date().getDay(),all=PTTasks.all();
-  // 前の日のまま残った、カレンダーに置いていない習慣タスクは片付ける(記録は別に残っている)
-  const old=all.filter(z=>z.hab&&((z.hab.date<t&&!z.day)||((z.hab.kind==='meal'||z.hab.kind==='weight')&&!z.done))).map(z=>z.id);
-  if(old.length)PTTasks.remove(old);
-  for(const h of D.habits){
-    if(h.archived||h.kind==='meal'||h.kind==='weight'||!h.days.includes(wd))continue;
-    if(D.skips&&D.skips[h.id+'|'+t])continue;
-    if(PTTasks.all().some(z=>z.hab&&z.hab.hid===h.id&&(z.hab.date===t||z.day===t)))continue;
-    PTTasks.add({title:hname(h),cat:h.cat||'lemon',dur:h.kind==='work'?180:h.kind==='study'?60:30,hab:{hid:h.id,kind:h.kind,date:t}});
-  }
+let ensBusy=false;
+function ensureToday(){ensurePool()}
+// 習慣はトレイに1つずつ置いておく(曜日なし)。カレンダーに置くと、その日の分になり、トレイには新しいのが出る
+function ensurePool(){
+  if(!window.PTTasks||ensBusy)return;ensBusy=true;
+  try{const t=today(),all=PTTasks.all(),live=new Set(D.habits.filter(h=>!h.archived&&h.kind!=='meal'&&h.kind!=='weight').map(h=>h.id));
+    const rm=[],seen={};
+    for(const z of all){if(!z.hab||z.day)continue;
+      const done=z.done&&z.hab.date===t;
+      if(!live.has(z.hab.hid)||(z.done&&!done)||(!z.done&&seen[z.hab.hid])){rm.push(z.id);continue}
+      seen[z.hab.hid]=1;if(!z.done&&z.hab.date)PTTasks.update(z.id,{hab:{...z.hab,date:null}})}
+    if(rm.length)PTTasks.remove(rm);
+    for(const h of D.habits){if(!live.has(h.id)||seen[h.id])continue;
+      if(D.skips&&D.skips[h.id+'|'+t])continue;
+      PTTasks.add({title:hname(h),cat:h.cat||'lemon',dur:h.kind==='work'?180:h.kind==='study'?60:30,hab:{hid:h.id,kind:h.kind,date:null}})}
+  }finally{ensBusy=false}
 }
+document.addEventListener('punitodo:render',()=>setTimeout(ensurePool,0));
 
 /* ---- ADD ---- */
 let at='one',ak='study',aSub='英語',aDays=[0,1,2,3,4,5,6],adding=null,delId=null,mode='add',edT=null,slot=null,delSure=false;
 $('#laKind').innerHTML=KS.filter(k=>k!=='meal'&&k!=='weight').map(k=>`<button type="button" data-k="${k}"><svg viewBox="0 0 24 24">${K[k].ic}</svg><small>${K[k].en}</small><b>${K[k].jp}</b></button>`).join('');
-$('#laDays').innerHTML=DW.split('').map((d,i)=>`<button type="button" data-d="${i}">${d}</button>`).join('');
+
 const TIPS={study:'トレイには科目名で出ます。完了するとき、カレンダーに置いた時間がその科目の勉強時間になります。',train:'完了するとき、種目と重さ×回数を入れます。',meal:'完了するとき、食べたものとたんぱく質を入れます。',weight:'完了するとき、体重を入れます。',work:'完了するとき、カレンダーに置いた時間がバイトの時間になります。'};
 function paintAdd(){
   const ed=mode==='edit';
   $('#laE').textContent=ed?'EDIT':mode==='slot'?'ADD — TIME':'ADD';
-  $('#laH').textContent=ed?(edT.hab?'今日の習慣':'タスクを編集'):'なにを追加する？';
+  {const hd=ed&&edT.hab?(edT.day||edT.hab.date):null;$('#laH').textContent=ed?(edT.hab?(!hd||hd===today()?'今日の習慣':`${+hd.slice(5,7)}/${+hd.slice(8)}の習慣`):'タスクを編集'):'なにを追加する？'}
   $('#laTyp').hidden=ed||mode==='slot';
   $('#laSlot').hidden=!(mode==='slot'||(ed&&edT.day));
   if(ed&&edT.day){const[y,m,d]=edT.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(edT.start)}〜${tm(edT.start+(edT.dur||60))}`}
   if(mode==='slot'){const[y,m,d]=slot.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(slot.start)}〜${tm(slot.start+60)} に追加`}
-  $('#laOneTip').hidden=ed||mode==='slot';  $('#laHabEd').hidden=!(ed&&edT.hab);$('#laDel').hidden=!(ed&&!edT.hab);$('#laMemoW').hidden=!(ed||mode==='slot'||at==='one');$('#laColW').hidden=false;if(!colT&&!ed)col=at==='habit'?'lemon':'mint';document.querySelectorAll('#laCols .sw').forEach(b=>b.classList.toggle('on',b.dataset.lc===col));
+  $('#laOneTip').hidden=ed||mode==='slot';  {const one=(mode==='slot'||(!ed&&at==='one')),inF=ed&&!edT.hab&&(D.favs||[]).some(f=>f.title===edT.title);
+   $('#laFavW').hidden=!(one&&(D.favs||[]).length);
+   if(one){$('#laFavs').innerHTML=(D.favs||[]).map((f,i)=>`<button type="button" class="c-${f.cat} fav${favEd?' ed':''}" data-fav="${i}"><s></s><span></span>${favEd?'<em>×</em>':''}</button>`).join('');
+     [...$('#laFavs').children].forEach((b,i)=>b.querySelector('span').textContent=D.favs[i].title);$('#laFavEd').textContent=favEd?'おわる':'整理'}
+   $('#laFavSv').hidden=!(one||(ed&&!edT.hab));$('#laFavSv').classList.toggle('on',favOn||!!inF);$('#laFavSv').querySelector('span').textContent=inF?'よく使うタスクに保存済み':'よく使うタスクに保存'}
+  $('#laHabEd').hidden=!(ed&&edT.hab);$('#laDel').hidden=!(ed&&!edT.hab);$('#laMemoW').hidden=!(ed||mode==='slot'||at==='one');$('#laColW').hidden=false;if(!colT&&!ed)col=at==='habit'?'lemon':'mint';document.querySelectorAll('#laCols .sw').forEach(b=>b.classList.toggle('on',b.dataset.lc===col));
   $('#laDel').textContent=delSure?'もう一度押すと消えます':'このタスクを消す';$('#laDel').classList.toggle('sure',delSure);
   if(ed&&edT.hab){$('#laHabInfo').textContent=`${K[edT.hab.kind].jp}の習慣です。曜日を変えるときは、「＋ ADD」→「習慣」の「いまの習慣」で一度やめて、作り直してください。`;$('#laMeal').hidden=edT.hab.kind!=='meal'}
   if(ed){$('#laOne').hidden=!!edT.hab;$('#laHab').hidden=true;$('#laOk').textContent=edT.hab?'閉じる':'保存';$('#laOk').parentElement.querySelector('[data-close]').hidden=!!edT.hab;return}
@@ -1362,10 +1382,9 @@ function paintAdd(){
   $('#laStudy').hidden=ak!=='study';
   const subs=Object.keys(D.subjects);
   $('#laSub').innerHTML=subs.map(s=>`<button type="button" data-sub="${esc(s)}" class="${s===aSub?'on':''}">${esc(s)}</button>`).join('')+(adding==='sub'?'<input id="laNew" placeholder="科目名" maxlength="12">':'<button type="button" class="nw" data-new="sub">＋ 科目</button>');
-  document.querySelectorAll('#laDays button').forEach(b=>b.classList.toggle('on',aDays.includes(+b.dataset.d)));
   $('#laTip').textContent=TIPS[ak];
   const live=D.habits.filter(h=>!h.archived);
-  $('#laMine').innerHTML=live.length?'<p>MY HABITS — いまの習慣</p>'+live.map(h=>`<div><span class="htg">${K[h.kind].en}</span>${esc(hname(h))}<small>${h.days.length===7?'毎日':h.days.map(d=>DW[d]).join('')}</small><button type="button" data-stop="${h.id}" class="${delId===h.id?'sure':''}">${delId===h.id?'やめる':'×'}</button></div>`).join(''):'';
+  $('#laMine').innerHTML=live.length?'<p>MY HABITS — いまの習慣</p>'+live.map(h=>`<div><span class="htg">${K[h.kind].en}</span>${esc(hname(h))}<button type="button" data-stop="${h.id}" class="${delId===h.id?'sure':''}">${delId===h.id?'やめる':'×'}</button></div>`).join(''):'';
   $('#laOk').textContent=mode==='slot'?'この時間に追加':'追加';
   const n=$('#laNew');if(n){n.focus();n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitNew()}});n.addEventListener('blur',commitNew)}
 }
@@ -1373,17 +1392,17 @@ function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();con
   if(v&&kind==='sub'){if(!D.subjects[v])D.subjects[v]=[];aSub=v;save()}
   paintAdd()}
 let col='mint',colT=false;
-function openAdd(m,t,sl){mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode==='add')setTimeout(()=>$('#laName').focus(),250)}
+let favOn=false,favEd=false;
+function openAdd(m,t,sl){favOn=false;favEd=false;mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode==='add')setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
-  else if(b.dataset.k){ak=b.dataset.k;aDays=ak==='work'?[]:ak==='train'?[1,3,5]:[0,1,2,3,4,5,6];paintAdd();buzz(6)}
+  else if(b.dataset.k){ak=b.dataset.k;paintAdd();buzz(6)}
   else if(b.dataset.sub!=null){aSub=b.dataset.sub;paintAdd();buzz(6)}
   else if(b.dataset.new){adding=b.dataset.new;paintAdd()}
-  else if(b.dataset.d){const d=+b.dataset.d;aDays=aDays.includes(d)?aDays.filter(x=>x!==d):[...aDays,d].sort();paintAdd();buzz(6)}
   else if(b.dataset.stop){const id=b.dataset.stop;if(delId!==id){delId=id;paintAdd();buzz(8);return}
     const h=D.habits.find(x=>x.id===id);h.archived=true;save();delId=null;
-    const t=today();PTTasks.remove(PTTasks.all().filter(z=>z.hab&&z.hab.hid===id&&z.hab.date===t&&!z.done&&!z.day).map(z=>z.id));paintAdd();buzz(12)}});
+    const t=today();PTTasks.remove(PTTasks.all().filter(z=>z.hab&&z.hab.hid===id&&!z.done&&!z.day).map(z=>z.id));paintAdd();buzz(12)}});
 $('#laName').addEventListener('input',()=>{$('#laErr').textContent='';$('#laName').classList.remove('er')});
 $('#laName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#laOk').click()}});
 $('#laOk').addEventListener('click',()=>{
@@ -1391,18 +1410,28 @@ $('#laOk').addEventListener('click',()=>{
   if(mode==='edit'){if(!edT.hab){const v=$('#laName').value.trim();if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}PTTasks.update(edT.id,{title:v,memo,cat:col})}else{PTTasks.update(edT.id,{memo,cat:col});const h=D.habits.find(x=>x.id===edT.hab.hid);if(h&&h.cat!==col){h.cat=col;save()}}
     $('#lfAdd').classList.remove('show');buzz(10);return}
   if(mode==='slot'){const v=$('#laName').value.trim();if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
-    PTTasks.add({title:v,cat:col,day:slot.day,start:slot.start,dur:60,...(memo?{memo}:{})});$('#lfAdd').classList.remove('show');buzz([10,30,10]);return}
+    if(favOn)favSave(v,memo);PTTasks.add({title:v,cat:col,day:slot.day,start:slot.start,dur:60,...(memo?{memo}:{})});$('#lfAdd').classList.remove('show');buzz([10,30,10]);return}
   if(at==='one'){const v=$('#laName').value.trim();
     if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
-    PTTasks.add({title:v,cat:col,day:null,start:0,dur:60,...(memo?{memo}:{})})}
-  else{if(!aDays.length){$('#laTip').textContent='曜日を1つ以上えらんでください';buzz(20);anim($('#laDays'));return}
-    if(ak==='study'&&!aSub){$('#laTip').textContent='科目をえらんでください';buzz(20);anim($('#laSub'));return}
-    D.habits.push({id:uid(),kind:ak,subject:ak==='study'?aSub:'',topic:'',days:aDays.slice(),cat:col,createdAt:new Date().toISOString(),archived:false});save();ensureToday()}
+    if(favOn)favSave(v,memo);PTTasks.add({title:v,cat:col,day:null,start:0,dur:60,...(memo?{memo}:{})})}
+  else{if(ak==='study'&&!aSub){$('#laTip').textContent='科目をえらんでください';buzz(20);anim($('#laSub'));return}
+    D.habits.push({id:uid(),kind:ak,subject:ak==='study'?aSub:'',topic:'',days:[0,1,2,3,4,5,6],cat:col,createdAt:new Date().toISOString(),archived:false});save();ensureToday()}
   $('#lfAdd').classList.remove('show');buzz([10,30,10]);
 });
+function favSave(title,memo){if(!title)return;D.favs=D.favs||[];const o=D.favs.find(f=>f.title===title),f={title,cat:col,dur:60,...(memo?{memo}:{})};
+  if(o)Object.assign(o,f);else D.favs.push(f);if(D.favs.length>24)D.favs.shift();save()}
+$('#laFavs').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const i=+b.dataset.fav,f=D.favs[i];
+  if(favEd){D.favs.splice(i,1);save();if(!D.favs.length)favEd=false;paintAdd();buzz(10);return}
+  const x={title:f.title,cat:f.cat||'mint',dur:f.dur||60,...(f.memo?{memo:f.memo}:{})};
+  if(mode==='slot')PTTasks.add({...x,day:slot.day,start:slot.start});else PTTasks.add({...x,day:null,start:0});
+  $('#lfAdd').classList.remove('show');buzz([10,30,10])});
+$('#laFavEd').addEventListener('click',e=>{e.preventDefault();favEd=!favEd;paintAdd();buzz(6)});
+$('#laFavSv').addEventListener('click',()=>{if(mode==='edit'){const v=$('#laName').value.trim()||edT.title;const has=(D.favs||[]).some(f=>f.title===v);
+    if(has){D.favs=D.favs.filter(f=>f.title!==v);save()}else favSave(v,$('#laMemo').value.trim());paintAdd();buzz(8);return}
+  favOn=!favOn;paintAdd();buzz(6)});
 $('#laCols').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;col=b.dataset.lc;colT=true;paintAdd();buzz(6)});
 $('#laDel').addEventListener('click',()=>{if(!delSure){delSure=true;paintAdd();buzz(10);return}PTTasks.remove([edT.id]);$('#lfAdd').classList.remove('show');buzz(20)});
-$('#laSkip').addEventListener('click',()=>{const h=edT.hab;D.skips=D.skips||{};D.skips[h.hid+'|'+h.date]=1;
+$('#laSkip').addEventListener('click',()=>{const h=edT.hab;D.skips=D.skips||{};D.skips[h.hid+'|'+(edT.day||h.date||today())]=1;
   const ds=new Date();ds.setDate(ds.getDate()-14);const lim=dk(ds);for(const k in D.skips)if(k.split('|')[1]<lim)delete D.skips[k];save();
   D.logs=D.logs.filter(l=>l.taskId!==edT.id);save();PTTasks.remove([edT.id]);$('#lfAdd').classList.remove('show');buzz(20)});
 $('#laMeal').addEventListener('click',()=>{const t=edT;$('#lfAdd').classList.remove('show');setTimeout(()=>openDone({id:t.id,day:t.day,start:t.start,dur:t.dur,hab:t.hab,title:t.title},true),200)});
@@ -1437,7 +1466,7 @@ function openDone(d,only){
   if(d.hab&&(d.hab.kind==='meal'||d.hab.kind==='weight')){openMeal(d.hab.kind);return}
   editOnly=!!only;$('#ldOk').hidden=false;$('#ldNo').classList.add('del');
   const h=D.habits.find(x=>x.id===d.hab.hid)||{kind:d.hab.kind,subject:'',topic:''};
-  cur={task:d,h,kind:d.hab.kind,date:d.day||d.hab.date};
+  cur={task:d,h,kind:d.hab.kind,date:d.day||d.hab.date||today()};
   $('#ldE').textContent=(editOnly?'EDIT — ':'DONE — ')+K[cur.kind].en;
   $('#ldOk').textContent=editOnly?'保存':'完了';$('#ldNo').textContent=editOnly?'閉じる':'やめる';
   if(cur.kind==='study'){$('#ldT').textContent=d.title;val=d.day?d.dur:30}
@@ -1519,6 +1548,8 @@ document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(d.hab)re
   if(d.done)D.done[d.id]=d.day||today();else delete D.done[d.id];
   const lim=addD(today(),-400);for(const k in D.done)if(D.done[k]<lim)delete D.done[k];save()});
 document.addEventListener('punitodo:toggle',e=>{const d=e.detail||{};if(!d.hab)return;
+  // トレイのまま完了したら今日の分にする
+  if(!d.day){const t=PTTasks.all().find(z=>z.id===d.id);if(t)PTTasks.update(d.id,{hab:{...t.hab,date:d.done?today():null}});d.hab={...d.hab,date:d.done?today():null}}
   if(d.done)setTimeout(()=>openDone(d),280);
   else{const n=D.logs.length;D.logs=D.logs.filter(l=>l.taskId!==d.id||l.kind==='meal');if(D.logs.length!==n)save()}});
 
