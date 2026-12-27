@@ -1241,7 +1241,6 @@ html.pt-scan body>*:not(#scUI):not(#fcP){visibility:hidden!important}
 #fcP header{padding:calc(14px + env(safe-area-inset-top)) 16px 24px}#fcP header h2{position:relative;z-index:1;margin:0;font:900 22px/1.3 var(--fj)}
 #fcP .b{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px}
 #fcP input{height:46px;width:100%;border:2px solid var(--ink);border-radius:9px;padding:0 10px;background:var(--white);color:var(--ink);font:700 16px var(--fj)}
-#fcP .nm{display:flex;gap:8px}#fcP .sn{flex:none;height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:9px;background:var(--white);font-weight:900}#fcP .sn.on{background:var(--ink);color:var(--paper)}
 #fcP .bs{display:flex;align-items:center;gap:7px;margin:12px 0 8px;font-weight:900;font-size:15px}#fcP .bs input{width:88px;text-align:right;font:400 19px var(--fd)}#fcP .bs span:first-child{margin-right:auto}
 #fcP .val{border:2px solid var(--ink);border-radius:12px;background:var(--white);overflow:hidden}
 #fcP .val label{display:grid;grid-template-columns:1fr 104px 38px;align-items:center;gap:8px;margin:0;padding:5px 12px;border-bottom:1px solid var(--silver);font:900 15px var(--fj);letter-spacing:0;color:var(--ink);animation:fcl .32s var(--ez) backwards}
@@ -1257,6 +1256,18 @@ html.pt-scan body>*:not(#scUI):not(#fcP){visibility:hidden!important}
 #fcP button{transition:transform .12s var(--ez),background .15s}#fcP button:active{transform:translate(1px,2px) scale(.96)}
 #fcP .li{display:flex;align-items:center;gap:10px;width:100%;padding:12px 2px;border-bottom:1px dashed var(--silver);text-align:left;font-weight:700;font-size:15px}#fcP .li span{margin-left:auto;text-align:right;white-space:nowrap;font:400 16px var(--fd)}#fcP .li small{display:block;font:700 13px var(--fj);color:var(--steel)}
 #fcP .tip{margin:0 0 6px;font:700 13px/1.6 var(--fj);color:var(--steel)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:900 14.5px var(--fj);transition:transform .12s var(--ez),background .15s}.cats button:active{transform:translate(1px,2px) scale(.96)}
+.cats button.on{background:var(--ink);color:var(--paper)}.cats.wr{flex-wrap:wrap;overflow:visible}.cats button.ad{border-style:dashed;background:transparent}#fcP .cats input{width:140px;height:44px}
+.pph{display:block;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--paper2);flex:none}.pph img{width:100%;height:100%;display:block;object-fit:cover}.pph.no{display:grid;place-items:center;color:var(--gray)}.pph.no svg{width:40%;height:40%}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:4px}
+.pgrid button{padding:0;text-align:left;border:2px solid var(--ink);border-radius:12px;background:var(--white);color:var(--ink);overflow:hidden;transition:transform .12s var(--ez);animation:fcl .28s var(--ez) backwards}.pgrid button:active{transform:translate(1px,2px) scale(.95)}
+.pgrid .pph{border-radius:0}.pgrid b{display:block;height:40px;padding:5px 8px 0;font:900 12.5px/1.35 var(--fj);overflow:hidden;overflow-wrap:anywhere}.pgrid small{display:block;padding:0 8px 6px;font:400 14px var(--fd)}
+.lf .food .pph{width:40px;margin:0}.lf .food div[data-sn]{cursor:default}
+#fcP .id{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}#fcP .id p{margin:0 0 5px;font:900 14px var(--fj)}#fcPh{position:relative;padding:0}#fcPh .pph{border:2px solid var(--ink);border-radius:12px}#fcPh .pph.no{border-style:dashed}#fcPh small{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:900 13px var(--fj)}#fcPh em{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center}#fcPh em svg{width:20px;height:20px}
+#fcP .li .pph{width:50px;margin:0}#fcP .b.ag{display:flex;flex-direction:column}#fcP .b.ag>*{order:2;flex:none}#fcP .b.ag>.id{order:0}#fcP .b.ag>.amt{order:1}
+#fcP .dl{width:100%;height:48px;margin-top:16px;border:2px dashed var(--ink);border-radius:10px;font:900 14px var(--fj)}#fcP .dl.sure{background:var(--ink);color:var(--paper);border-style:solid}
+#fcSh{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;background:rgba(13,13,13,.55)}#fcSh[hidden]{display:none}#fcSh div{width:100%;max-width:560px;display:grid;gap:10px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:var(--paper);border-top:3px solid var(--ink);animation:fcu .22s var(--ez)}#fcSh button{height:54px;border:2px solid var(--ink);border-radius:10px;background:var(--white);font:900 16px var(--fj)}#fcSh .go{border:0;border-radius:0;background:var(--grad);color:var(--on);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
 .lf .pfc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;font:700 12px var(--fj)}.lf .pfc b{display:block;font:400 18px/1.2 var(--fd)}
 .pgoal{margin-top:14px}
 .pgoal h3{margin:0 0 8px}
@@ -1310,7 +1321,7 @@ html.pt-scan body>*:not(#scUI):not(#fcP){visibility:hidden!important}
     <div class="row"><button type="button" class="big del" id="ldNo">やめる</button><button type="button" class="big" id="ldOk">完了</button></div>
   </div>
 </div>
-<div id="fcP" class="show" role="dialog" aria-label="商品の数字" hidden><div class="w"></div></div>
+<div id="fcP" class="show" role="dialog" aria-label="商品の数字" hidden><div class="w"></div><div id="fcSh" hidden><div><button type="button" class="go" data-ph="CAMERA">写真を撮る</button><button type="button" data-ph="PHOTOS">アルバムから選ぶ</button><button type="button" data-ph="off">写真を外す</button><button type="button" data-ph="no">やめる</button></div></div></div>
 <div id="scUI" hidden>
   <div class="top"><p>SCANNING<b id="scMsg">バーコードを枠に入れてください</b></p><button type="button" id="scEnd">終わる</button></div>
   <div class="frm"><i></i><i></i><i></i><i></i><s></s></div>
@@ -1352,6 +1363,23 @@ const SL=[['am','朝','MORNING'],['noon','昼','LUNCH'],['snack','間食','SNACK
 const slotAt=d=>{const h=d.getHours();return h<10?'am':h<15?'noon':h<18?'snack':'pm'};
 (()=>{let ch=false;D.habits.forEach(h=>{if((h.kind==='meal'||h.kind==='weight')&&!h.archived){h.archived=true;ch=true}});
   D.logs.forEach(l=>{if(l.kind==='meal'&&!l.slot){l.slot=l.at?slotAt(new Date(l.at)):'pm';ch=true}});if(ch)save()})();
+/* ---- 商品のジャンルと写真。写真は大きいので記録とは別の場所(IndexedDB)に置く ---- */
+const SNC='お菓子',GUESS=[[/おにぎり|おむすび|手巻/,'おにぎり'],[/プロテイン|ホエイ|SAVAS|ザバス/i,'プロテイン'],[/チョコ|クッキー|グミ|ポテト|アイス|ナッツ|せんべい|スナック|ケーキ/,SNC],[/パン(?!ケ)|サンド|トースト|ベーグル/,'パン'],[/茶|コーヒー|ジュース|牛乳|ミルク|飲料|ドリンク/,'飲み物'],[/ヨーグルト|チキン|サラダ|卵|たまご|豆腐|納豆|唐揚/,'おかず']];
+const guess=n=>{const g=GUESS.find(x=>x[0].test(n||'')&&D.cats.includes(x[1]));return g?g[1]:''};
+(()=>{let ch=false;if(!Array.isArray(D.cats)){D.cats=['おにぎり','プロテイン','パン','おかず',SNC,'飲み物'];ch=true}
+  [...Object.values(D.codes),...D.foods].forEach(x=>{if(x.cat==null){x.cat=x.snack?SNC:(g=>g===SNC?'':g)(guess(x.name));ch=true}});if(ch)save()})();
+const PX={};
+const PICS=(()=>{let db=null;const open=()=>db||(db=new Promise((ok,ng)=>{const r=indexedDB.open('punitodo-pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>{db=null;ng(r.error)}}));
+  const tx=async(m,f)=>{const d=await open();return new Promise((ok,ng)=>{const t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ng(t.error)})};
+  const good=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+  const put=async o=>{const e=Object.entries(o||{}).filter(([,v])=>good(v));if(!e.length)return;await tx('readwrite',s=>{e.forEach(([k,v])=>s.put(v,k))});e.forEach(([k,v])=>PX[k]=v)};
+  const load=async()=>{const k=await tx('readonly',s=>s.getAllKeys()),v=await tx('readonly',s=>s.getAll());
+    // どの商品からも使われていない写真は片付ける(復元の取り消し用データで使っている物は残す)
+    let ref=JSON.stringify([D.codes,D.foods]);try{ref+=localStorage.getItem('punitodo-restore-undo')||''}catch(e){}
+    const old=[];k.forEach((x,i)=>{if(ref.includes(x))PX[x]=v[i];else old.push(x)});if(old.length)await tx('readwrite',s=>{old.forEach(x=>s.delete(x))})};
+  const ready=load().catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+  return{put,ready,all:async()=>{await ready;return{...PX}}}})();
+window.PTPics=PICS;PICS.ready.then(()=>{if(cur&&cur.kind==='meal'&&$('#lfDone').classList.contains('show'))body()});
 const hname=h=>h.kind==='study'?(h.subject||'勉強'):K[h.kind].jp;
 
 /* ---- 毎日の習慣タスク(トレイに出す) ---- */
@@ -1460,7 +1488,7 @@ $('#laMeal').addEventListener('click',()=>{const t=edT;$('#lfAdd').classList.rem
 const addBtn=$('#add');addBtn.addEventListener('click',e=>{e.stopImmediatePropagation();openAdd()},true);
 
 /* ---- 完了の記録 ---- */
-let cur=null,val=0,sets=[],foods=[],fx={name:'',p:'',snack:false,open:false,err:''},editOnly=false,arm=-1,armT=0,scanErr='';
+let cur=null,val=0,sets=[],foods=[],gf='',gAll=false,editOnly=false,arm=-1,armT=0,scanErr='';
 const SC=!!(NP&&NP.BarcodeScanner);
 // 食べ物1件: p/k はその行の合計(袋の数ぶん)、pu/ku は1つぶん、n は数
 const N5=[['k','エネルギー','kcal'],['p','たんぱく質','g'],['f','脂質','g'],['c','炭水化物','g'],['s','食塩相当量','g']];
@@ -1480,7 +1508,7 @@ const lastLog=(kind,f)=>D.logs.filter(l=>l.kind===kind&&(!f||f(l))).sort((a,b)=>
 function mealLog(slot){return D.logs.find(l=>l.kind==='meal'&&l.date===cur.date&&l.slot===slot)}
 function persistMeal(){if(!cur||cur.kind!=='meal'||!cur.slot)return;const o=mealLog(cur.slot);
   D.logs=D.logs.filter(l=>l!==o);if(foods.length)D.logs.push({id:o?o.id:uid(),kind:'meal',habitId:null,taskId:null,date:cur.date,slot:cur.slot,at:o?o.at:new Date().toISOString(),foods:foods.map(f=>({...f}))});save()}
-function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false,err:''};arm=-1}
+function loadSlot(sl){cur.slot=sl;const l=mealLog(sl);foods=l?l.foods.map(f=>({...f})):[];arm=-1}
 // 記録ボタン: 食事 / 体重(どちらもタスクではなく記録)
 const wLast=()=>D.logs.filter(l=>l.kind==='weight').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at<b.at?-1:1)).pop();
 const wToday=()=>D.logs.find(l=>l.kind==='weight'&&l.date===today());
@@ -1503,9 +1531,20 @@ function openDone(d,only){
   else if(cur.kind==='work'){$('#ldT').textContent='バイトの時間';val=d.day?d.dur:180}
   else if(cur.kind==='weight'){$('#ldT').textContent='今日の体重は？';const l=lastLog('weight');val=l?l.kg:60}
   else if(cur.kind==='train'){$('#ldT').textContent='筋トレの記録';const l=lastLog('train');sets=l?l.sets.map(s=>({...s})):[{ex:D.exercises[0]||'ベンチプレス',w:20,r:10}]}
-  else{$('#ldT').textContent='今日食べたもの';const l=lastLog('meal',x=>x.date===cur.date);foods=l?l.foods.map(f=>({...f})):[];fx={name:'',p:'',snack:false,open:false,err:''};arm=-1;scanErr=''}
+  else{$('#ldT').textContent='今日食べたもの';const l=lastLog('meal',x=>x.date===cur.date);foods=l?l.foods.map(f=>({...f})):[];arm=-1;scanErr=''}
   body();$('#lfDone').classList.add('show');openedAt=Date.now();
 }
+const pic=x=>PX[x.pic]?`<span class="pph"><img src="${esc(PX[x.pic])}" alt=""></span>`:`<span class="pph no">${CAMI}</span>`;
+const prodOf=f=>f.code?D.codes[f.code]:D.foods.find(x=>x.name===f.name);
+// 登録した商品ぜんぶ(最近使った順)。key は c:バーコード か f:番号
+const prods=()=>[...Object.entries(D.codes).map(([c,x])=>['c:'+c,x]),...D.foods.map((x,i)=>['f:'+i,x])].reverse().sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+const prodAt=k=>k[0]==='c'?{code:k.slice(2),i:-1,x:D.codes[k.slice(2)]}:{code:null,i:+k.slice(2),x:D.foods[+k.slice(2)]};
+const catOf=x=>x.cat&&D.cats.includes(x.cat)?x.cat:'未分類';
+const catBar=(on,all)=>{const u=new Set(prods().map(p=>catOf(p[1])));return['',...D.cats.filter(c=>all||u.has(c)),...(u.has('未分類')?['未分類']:[])].map(c=>`<button type="button" data-g="${esc(c)}" class="${c===on?'on':''}">${esc(c||'すべて')}</button>`).join('')};
+function mGrid(){const A=prods();if(gf&&!A.some(p=>catOf(p[1])===gf))gf='';const L=A.filter(p=>!gf||catOf(p[1])===gf),n=gAll?L.length:6;
+  $('#mCat').hidden=!A.length;$('#mCat').innerHTML=catBar(gf);
+  $('#mGrid').innerHTML=L.slice(0,n).map(([k,x],i)=>`<button type="button" data-pk="${esc(k)}" style="animation-delay:${Math.min(i,8)*30}ms">${pic(x)}<b>${esc(x.name)}</b><small>P ${r1(+x.p||0)}g</small></button>`).join('');
+  $('#mMore').innerHTML=!A.length?'<p class="tip" style="margin:0">登録した商品が、ここに写真で並びます</p>':L.length>n?`<button type="button" class="addset" data-gall>ほか${L.length-n}個を見る</button>`:''}
 function body(){const k=cur.kind,t=cur.task;let h='';
   if(k==='study'||k==='work'){const from=t.day?`<p class="from">カレンダーの <b>${tm(t.start)}–${tm(t.start+t.dur)}</b> から</p>`:'<p class="from">トレイのまま完了したので、時間を入れてください</p>';
     h=`<div class="auto"><b id="ldV">${k==='work'?r1(val/60):val}</b><span>${k==='work'?'HOURS':'MIN'}</span></div>${from}<div class="steps">${(k==='work'?[-30,30,60,120]:[-10,10,30,60]).map(x=>`<button type="button" class="${x<0?'mn':''}" data-v="${x}">${x<0?'−':'+'}${k==='work'?r1(Math.abs(x)/60)+'h':Math.abs(x)}</button>`).join('')}</div>`}
@@ -1517,28 +1556,23 @@ function body(){const k=cur.kind,t=cur.task;let h='';
   else{persistMeal();const sp=sl=>{const l=sl===cur.slot?{foods}:mealLog(sl);return l?l.foods.reduce((a,f)=>a+(+f.p||0),0):null};
     const day=D.logs.filter(l=>l.kind==='meal'&&l.date===cur.date).flatMap(l=>l.foods||[]);
     const tot=day.reduce((a,f)=>a+(+f.p||0),0),kc=day.reduce((a,f)=>a+(+f.k||0),0),tg=D.settings.proteinTarget||0,S=SL.find(x=>x[0]===cur.slot);
-    const fav=D.foods.slice(-8).reverse();
     h=`<div class="slots">${SL.map(([k,j])=>{const v=sp(k);return`<button type="button" data-slot="${k}" class="${k===cur.slot?'on':''}">${k===cur.now?'<i>NOW</i>':''}${j}<small>${v==null||!foods.length&&k===cur.slot?'—':'P '+r1(v)+'g'}</small></button>`}).join('')}</div>
     ${SC?`<button type="button" class="scanb" id="fxScan"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>バーコードを読む</button>${scanErr?`<p class="err">${esc(scanErr)}</p>`:''}`:''}
-    <label>${S[2]} / ${S[1]}</label>
-    <div class="food">${foods.map((f,i)=>`<div data-sn="${i}">${f.snack?'<i>SNACK</i>':''}${esc(f.name)}${qn(f)?`<em>${qn(f)}</em>`:''}<span>P ${r1(+f.p||0)}g${f.k?`<small>${Math.round(f.k)}kcal</small>`:''}</span><button type="button" data-fd="${i}" class="${arm===i?'arm':''}" aria-label="消す">${arm===i?'消す':'×'}</button></div>`).join('')||`<p class="tip" style="margin:0">まだありません。${SC?'バーコードを読むか、':''}下から選んでください</p>`}</div>
-    ${foods.length?'<p class="note">行をタップでお菓子のON/OFF。×を2回で消す</p>':''}
-    <label>QUICK / ${SC?'バーコードがない物':'よく食べるもの'}</label>
-    <div class="pills">${fav.map((f,i)=>`<button type="button" data-fav="${D.foods.length-1-i}">${esc(f.name)}</button>`).join('')}<button type="button" class="man${fx.open?' on':''}" id="fxMan">＋手で入れる</button></div>
-    ${fx.open&&OCR?`<button type="button" class="ocrb" id="fxCam">${CAMI}成分表示を撮る</button>${fx.err?`<p class="err">${esc(fx.err)}</p>`:''}`:''}
-    ${fx.open?`<div class="fin"><input id="fxN" placeholder="名前(例: 卵)" value="${esc(fx.name)}" maxlength="24"><input id="fxP" type="number" inputmode="decimal" placeholder="P g" value="${esc(fx.p)}"></div>
-    <div class="fin2"><button type="button" id="fxS" class="${fx.snack?'on':''}">お菓子</button><button type="button" class="go" id="fxGo">足す</button></div>`:''}
+    <label>PHOTO / 写真から選ぶ</label>
+    <div class="cats" id="mCat"></div><div class="pgrid" id="mGrid"></div><div id="mMore"></div>
+    <button type="button" class="addset" id="fxMan">＋ バーコードなしで登録</button>
+    <label>${S[2]} / ${S[1]}に食べたもの</label>
+    <div class="food">${foods.map((f,i)=>{const pr=prodOf(f);return`<div data-sn="${i}">${pr&&PX[pr.pic]?pic(pr):''}${f.snack?'<i>SNACK</i>':''}${esc(f.name)}${qn(f)?`<em>${qn(f)}</em>`:''}<span>P ${r1(+f.p||0)}g${f.k?`<small>${Math.round(f.k)}kcal</small>`:''}</span><button type="button" data-fd="${i}" class="${arm===i?'arm':''}" aria-label="消す">${arm===i?'消す':'×'}</button></div>`}).join('')||'<p class="tip" style="margin:0">まだありません</p>'}</div>
     <div class="tot${tg?'':' one'}">${tg?`<div class="pbar"><p>${cur.slot?'TODAY':'PROTEIN'}<b>${r1(tot)} / ${tg}g</b></p><div><i style="width:${Math.min(100,tot/tg*100)}%"></i></div></div>`:''}<div class="k"><small>ENERGY</small><b>${Math.round(kc)}<em>kcal</em></b></div></div>
     <div class="pfc">${N5.slice(2).map(([k,j])=>{const v=day.filter(f=>has(f[k]));return`<div>${j}<b>${v.length?rd(k,v.reduce((a,f)=>a+ +f[k],0))+'g':'—'}</b></div>`}).join('')}</div>${day.some(f=>!has(f.f)||!has(f.c)||!has(f.s))&&day.some(f=>has(f.f)||has(f.c)||has(f.s))?'<p class="note">数字がない食べ物は、脂質などの合計に入っていません</p>':''}
     ${Object.keys(D.codes).length||D.foods.length?'<button type="button" class="addset" id="fxList">登録した商品を見る・直す</button>':''}`}
   if(!cur.task){h=`<div class="rtab"><button type="button" data-rtab="meal" class="${cur.kind==='meal'?'on':''}">食事</button><button type="button" data-rtab="weight" class="${cur.kind==='weight'?'on':''}">体重${D.logs.some(l=>l.kind==='weight')&&!wToday()?'<i></i>':''}</button></div>`+h;
     if(cur.kind==='weight'){const l=wLast(),t=wToday();h+=`<p class="wnote">${t?`今日は${t.kg}kgで記録済み。変えるときは上書き`:l?`前回 ${+l.date.slice(5,7)}/${+l.date.slice(8)} ${l.kg}kg`:'はじめての記録です'}</p>`}}
-  $('#ldB').innerHTML=h;
+  $('#ldB').innerHTML=h;if(k==='meal')mGrid();
   const n=$('#ldNew');if(n){n.focus();const go=()=>{const v=n.value.trim();adding=null;if(v){if(!D.exercises.includes(v))D.exercises.push(v);save();sets.push({ex:v,w:20,r:10})}body()};n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});n.addEventListener('blur',go)}
 }
-$('#lfDone').addEventListener('input',e=>{if(e.target.id==='fxN')fx.name=e.target.value;if(e.target.id==='fxP')fx.p=e.target.value});
 $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
-  if(!b){const r=e.target.closest('[data-sn]');if(r&&cur&&cur.kind==='meal'){const f=foods[+r.dataset.sn];f.snack=!f.snack;if(f.code&&D.codes[f.code]){D.codes[f.code].snack=f.snack;save()}arm=-1;body();buzz(6)}return}
+  if(!b)return;
   if(b.id==='ldOk'||b.id==='ldNo')return;const k=cur.kind;
   if(b.dataset.fd==null&&arm>=0)arm=-1;
   if(b.dataset.v){const x=+b.dataset.v;if(k==='weight')val=Math.max(20,r1(val+x));else val=Math.max(0,val+x);const v=$('#ldV');v.textContent=k==='weight'?val.toFixed(1):k==='work'?r1(val/60):val;anim(v);buzz(6);return}
@@ -1548,20 +1582,19 @@ $('#lfDone').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.r){const i=+b.dataset.r;sets[i].r=Math.max(1,sets[i].r+ +b.dataset.d);body();buzz(6);return}
   if(b.dataset.rm){sets.splice(+b.dataset.rm,1);body();buzz(8);return}
   if(b.dataset.dup!=null){const l=sets[sets.length-1];sets.push({...l});body();buzz(8);return}
-  if(b.id==='fxS'){fx.snack=!fx.snack;b.classList.toggle('on',fx.snack);buzz(6);return}
   if(b.dataset.rtab){if(b.dataset.rtab!==cur.kind){if(cur.kind==='meal')persistMeal();setRec(b.dataset.rtab);body();buzz(6)}return}
   if(b.dataset.slot){if(b.dataset.slot!==cur.slot){persistMeal();loadSlot(b.dataset.slot);body();buzz(6)}return}
   if(b.id==='fxScan'){scanStart();return}
   if(b.id==='fxList'){persistMeal();fcList();buzz(6);return}
-  if(b.id==='fxCam'){labelFor({name:fx.name,snack:fx.snack});return}
-  if(b.id==='fxMan'){fx.open=!fx.open;body();buzz(6);if(fx.open)setTimeout(()=>{const n=$('#fxN');n&&n.focus()},60);return}
-  if(b.id==='fxGo'){if(!fx.name.trim()){anim($('#fxN'));buzz(20);return}const f={name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack};addFood(f);keepFood(f);save();fx={name:'',p:'',snack:false,open:false,err:''};body();buzz(10);return}
-  if(b.dataset.fav){const f=D.foods[+b.dataset.fav];addFood(f);body();buzz(10);return}
+  if(b.dataset.g!=null){gf=b.dataset.g;gAll=false;const l=$('#mCat').scrollLeft;mGrid();$('#mCat').scrollLeft=l;buzz(6);return}
+  if(b.dataset.gall!=null){gAll=true;mGrid();buzz(6);return}
+  if(b.dataset.pk){const p=prodAt(b.dataset.pk);if(p.x)fcProd('again',p);buzz(6);return}
+  if(b.id==='fxMan'){fcOpen({m:'new',code:null,o:{},cat:gf&&gf!=='未分類'?gf:null,re:OCR?labelFor:null});return}
   if(b.dataset.fd!=null){const i=+b.dataset.fd;if(arm===i){foods.splice(i,1);arm=-1;buzz(12)}else{arm=i;clearTimeout(armT);armT=setTimeout(()=>{if(arm===i){arm=-1;if($('#lfDone').classList.contains('show'))body()}},2500);buzz(6)}body()}
 });
-const keepFood=f=>{const i=D.foods.findIndex(x=>x.name===f.name);const o=i>=0?D.foods.splice(i,1)[0]:{};D.foods.push({...o,...f});if(D.foods.length>40)D.foods.shift()};
+const keepFood=f=>{const i=D.foods.findIndex(x=>x.name===f.name);const o=i>=0?D.foods.splice(i,1)[0]:{};D.foods.push({...o,...f});if(D.foods.length>300)D.foods.shift()};
 const closeDone=()=>{$('#lfDone').classList.remove('show');adding=null};
-$('#ldNo').addEventListener('click',()=>{if(cur.kind==='weight'&&!cur.task){closeDone();return}if(cur.kind==='meal'&&!cur.task){if(fx.open&&fx.name.trim())addFood({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
+$('#ldNo').addEventListener('click',()=>{if(cur.kind==='weight'&&!cur.task){closeDone();return}if(cur.kind==='meal'&&!cur.task){persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
 $('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){if(!cur.task){$('#ldNo').click();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
 $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
   if(!t&&k==='weight'){const o=wToday();D.logs=D.logs.filter(l=>l!==o);D.logs.push({id:o?o.id:uid(),kind:'weight',habitId:null,taskId:null,date:today(),at:new Date().toISOString(),kg:val});save();closeDone();recDot();buzz([10,30,10]);return}
@@ -1570,7 +1603,7 @@ $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
   else if(k==='work'){if(!val){anim($('#ldV'));buzz(20);return}L.minutes=val}
   else if(k==='weight')L.kg=val;
   else if(k==='train'){if(!sets.length){buzz(20);return}L.sets=sets.map(s=>({ex:s.ex,w:s.w,r:s.r}))}
-  else{if(fx.open&&fx.name.trim())addFood({name:fx.name.trim(),p:r1(+fx.p||0),snack:fx.snack});L.foods=foods.map(f=>({...f}))}
+  else{L.foods=foods.map(f=>({...f}))}
   D.logs=D.logs.filter(l=>l.taskId!==t.id&&!(k==='meal'&&l.kind==='meal'&&l.date===cur.date));D.logs.push(L);save();closeDone();buzz([10,30,10]);
 });
 // 単発タスクを完了した日(LOG用)。カレンダーに置いたものはその日、トレイで完了したものは完了した日
@@ -1612,22 +1645,40 @@ async function shootLabel(){let ph;try{ph=await NP.Camera.getPhoto({quality:90,r
   if(!ph||!ph.path)return null;
   try{return parseLabel(await NP.TextRecognition.processImage({path:ph.path,script:'JAPANESE'}))}catch(e){return{ok:false,v:{}}}}
 // バーコードなしで撮る(「手で入れる」から)
-async function labelFor(r){buzz(8);fx.err='';const o=await shootLabel();if(!o)return;
-  if(!o.ok){if(FC)fx.name=fcClose().name;fx.err='読み取れませんでした。明るい所で、表示の枠が大きく写るように撮ってください';body();buzz(20);return}
-  fcOpen({m:'new',code:null,o,name:r.name,snack:r.snack,re:()=>labelFor({name:FC?FC.name:r.name,snack:FC?FC.snack:r.snack})})}
+async function labelFor(){buzz(8);const o=await shootLabel();if(!o||!FC)return;
+  if(!o.ok){FC.msg='読み取れませんでした。明るい所で、表示の枠が大きく写るように撮ってください';fcDraw();buzz(20);return}
+  fcOpen({m:'new',code:null,o,re:labelFor,...carry()})}
 
 /* ---- 数字を確認する画面(新しい商品・登録済み・あとから直す) ---- */
 let FC=null;const fcW=()=>$('#fcP .w'),hd=t=>`<header><h2>${t}</h2></header>`;
 const okV=v=>{if(!N5.slice(0,4).every(([k])=>v[k]!=null))return null;const e=v.p*4+v.f*9+v.c*4;return Math.abs(e-v.k)<=Math.max(15,v.k*.2)};
 function fcOpen(x){const o=x.o||{},v={};N5.forEach(([k])=>v[k]=o.v&&has(o.v[k])?+o.v[k]:null);
-  FC={m:x.m,code:x.code,i:x.i,name:x.name||'',snack:!!x.snack,v,per:!!o.per,u:o.u||'個',g:o.g||'',q:1,gm:false,eg:'',re:x.re,no:x.no};fcDraw();if(x.m==='new')buzz(12)}
-function fcDraw(){const d=FC;$('#fcP').hidden=false;
-  fcW().innerHTML=hd({new:'数字を確認',again:'登録済みの商品',edit:'商品を直す'}[d.m])+`<div class="b"><div class="nm"><input id="fcN" placeholder="商品名を入れる" aria-label="商品名" maxlength="24" value="${esc(d.name)}"><button type="button" class="sn${d.snack?' on':''}" id="fcS">お菓子</button></div>
+  FC={m:x.m,code:x.code,i:x.i!=null?x.i:-1,name:x.name||'',cat:x.cat!=null?x.cat:x.snack?SNC:guess(x.name),tc:x.tc!=null?x.tc:x.m!=='new'||x.cat!=null,pic:x.pic||'',add:false,msg:'',v,per:!!o.per,u:o.u||'個',g:o.g||'',q:1,gm:false,eg:'',re:x.re,no:x.no};fcDraw();if(x.m==='new')buzz(12)}
+// 撮り直しても、入れた名前・ジャンル・写真は残す
+const carry=()=>FC?{name:FC.name,cat:FC.cat,tc:FC.tc,pic:FC.pic}:{};
+const fcProd=(m,p,no)=>fcOpen({m,code:p.code,i:p.i,o:{v:p.x,u:p.x.u,g:p.x.g},name:p.x.name,cat:p.x.cat||'',pic:p.x.pic,no});
+function fcFace(){const d=FC;$('#fcPh').innerHTML=pic(d)+(PX[d.pic]?`<em>${CAMI}</em>`:'<small>写真を付ける</small>');$('#fcPh').disabled=!(NP&&NP.Camera)}
+function fcCats(){const d=FC,w=$('#fcCt');w.innerHTML=D.cats.map(c=>`<button type="button" data-g="${esc(c)}" class="${c===d.cat?'on':''}">${esc(c)}</button>`).join('')+(d.add?'<input id="fcNc" placeholder="ジャンル名" aria-label="新しいジャンル" maxlength="10">':'<button type="button" class="ad" data-gnew>＋ 追加</button>');
+  const n=$('#fcNc');if(!n)return;n.focus();const go=()=>{if(!d.add)return;d.add=false;const v=n.value.trim();if(v&&v!=='未分類'){if(!D.cats.includes(v)){D.cats.push(v);save()}d.cat=v;d.tc=true}if(FC===d)fcCats()};
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});n.addEventListener('blur',go)}
+// 写真は正方形に切り抜き、320pxに縮めて保存する
+async function fcShoot(src){const d=FC,B=!$('#scUI').hidden&&BS();$('#fcSh').hidden=true;if(!d)return;
+  if(src==='off'){d.pic='';fcFace();return}if(src==='no')return;
+  if(B)try{await B.stopScan()}catch(e){}
+  let ph=null;try{ph=await NP.Camera.getPhoto({quality:85,resultType:'dataUrl',source:src,saveToGallery:false,correctOrientation:true,width:900,allowEditing:false})}catch(e){}
+  if(B)try{await B.startScan({formats:['EAN_13','EAN_8','UPC_A','UPC_E']})}catch(e){}
+  if(!ph||!ph.dataUrl||FC!==d)return;
+  try{const im=new Image();im.src=ph.dataUrl;await im.decode();const z=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=320;
+    c.getContext('2d').drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,0,0,320,320);const id='pic'+uid()+uid();await PICS.put({[id]:c.toDataURL('image/jpeg',.8)});if(FC!==d)return;d.pic=id;fcFace();anim($('#fcPh'));buzz(12)}
+  catch(e){d.msg='写真を保存できませんでした。もう一度試してください';if(FC===d)fcDraw();buzz(20)}}
+function fcDraw(){const d=FC;$('#fcP').hidden=false;$('#fcSh').hidden=true;
+  fcW().innerHTML=hd({new:'数字を確認',again:'登録済みの商品',edit:'商品を直す'}[d.m])+`<div class="b${d.m==='again'?' ag':''}"><div class="id"><button type="button" id="fcPh" aria-label="写真を付ける・変える"></button><div><p>名前</p><input id="fcN" placeholder="商品名を入れる" aria-label="商品名" maxlength="24" value="${esc(d.name)}"></div></div>
+  ${d.msg?`<div class="chk ng">${esc(d.msg)}</div>`:''}<h3>ジャンル</h3><div class="cats wr" id="fcCt"></div>
   <div class="bs"><span>${d.per?'100gあたりの表示':'1'+esc(d.u)+'あたり'}</span>${d.per?'全部で':'1'+esc(d.u)}<input id="fcG" type="number" step="any" inputmode="decimal" aria-label="重さ" placeholder="${d.per?'':'—'}" value="${d.g}">g</div>
   <div class="val">${N5.map(([k,j,u],i)=>`<label style="animation-delay:${i*45}ms">${j}<input data-n="${k}" type="number" step="any" inputmode="decimal" placeholder="—" value="${d.v[k]!=null?d.v[k]:''}"><span>${u}</span></label>`).join('')}</div>
   <div class="chk" id="fcC" aria-live="polite"></div>
-  ${d.m==='edit'?'<p class="tip" style="margin-top:12px">これから記録する分に使います。もう記録した分は変わりません。</p>':`<h3>食べた量</h3><div class="am" id="fcA"></div><div class="bs" id="fcEg" hidden><input id="fcE" type="number" step="any" inputmode="decimal" aria-label="食べたグラム数" value="${d.eg}">g 食べた</div><p class="res" id="fcR"></p>`}</div>
-  <div class="act">${d.m==='new'&&d.re?'<button type="button" id="fcX">撮り直す</button>':''}<button type="button" id="fcNo">やめる</button><button type="button" class="go" id="fcOk">${{new:'登録して記録',again:'記録する',edit:'保存する'}[d.m]}</button></div>`;fcUpd()}
+  ${d.m==='edit'?'<p class="tip" style="margin-top:12px">これから記録する分に使います。もう記録した分は変わりません。</p><button type="button" class="dl" id="fcDel">この商品を消す</button>':`<div class="amt"><h3>食べた量</h3><div class="am" id="fcA"></div><div class="bs" id="fcEg" hidden><input id="fcE" type="number" step="any" inputmode="decimal" aria-label="食べたグラム数" value="${d.eg}">g 食べた</div><p class="res" id="fcR"></p></div>`}</div>
+  <div class="act">${d.m==='new'&&d.re?`<button type="button" id="fcX">${N5.some(([k])=>d.v[k]!=null)?'撮り直す':'成分を撮る'}</button>`:''}<button type="button" id="fcNo">やめる</button><button type="button" class="go" id="fcOk">${{new:'登録して記録',again:'記録する',edit:'保存する'}[d.m]}</button></div>`;fcFace();fcCats();fcUpd()}
 const fcUnit=()=>{const d=FC,o={};N5.forEach(([k])=>o[k]=d.v[k]==null?null:d.per?d.v[k]*(+d.g||0)/100:d.v[k]);return o};
 const fcQty=()=>FC.gm?(+FC.g>0?(+FC.eg||0)/FC.g:0):FC.q;
 function fcUpd(){const d=FC,v=d.v,ok=okV(v),c=$('#fcC'),e=Math.round((v.p||0)*4+(v.f||0)*9+(v.c||0)*4);let fix=null;
@@ -1641,21 +1692,32 @@ function fcUpd(){const d=FC,v=d.v,ok=okV(v),c=$('#fcC'),e=Math.round((v.p||0)*4+
   $('#fcA').innerHTML=[[.5,'半分'],[1,'1'+d.u],[2,'2'+d.u],['g','gで']].map(([q,j])=>`<button type="button" data-q="${q}" class="${(d.gm?'g':d.q)===q?'on':''}">${esc(j)}</button>`).join('');$('#fcEg').hidden=!d.gm;
   const u=fcUnit(),q=fcQty();$('#fcR').textContent=`記録する量: たんぱく質 ${r1((u.p||0)*q)}g・${Math.round((u.k||0)*q)}kcal`}
 const fcShake=e=>{e.focus();anim(e);buzz(20)};
-function fcClose(){$('#fcP').hidden=true;const d=FC;FC=null;return d}
-function fcBack(){if(!FC){$('#fcP').hidden=true;return}const d=fcClose();if(d.m==='edit')fcList();else if(d.no)d.no()}
+function fcClose(){$('#fcP').hidden=true;$('#fcSh').hidden=true;const d=FC;FC=null;return d}
+function fcBack(){if(!$('#fcSh').hidden){$('#fcSh').hidden=true;return}if(!FC){$('#fcP').hidden=true;if(cur&&cur.kind==='meal')body();return}const d=fcClose();if(d.m==='edit')fcList();else if(d.no)d.no()}
 function fcSave(){const d=FC,q=d.m==='edit'?1:fcQty(),n=d.name.trim();if(!n)return fcShake($('#fcN'));if(d.per&&!(+d.g>0))return fcShake($('#fcG'));if(!(q>0))return fcShake($('#fcE'));
   if(d.v.k==null&&d.v.p==null)return fcShake($('#fcP [data-n="p"]'));
-  const u=fcUnit(),x={name:n,snack:d.snack,u:d.u};if(+d.g>0)x.g=+d.g;N5.forEach(([k])=>{if(u[k]!=null)x[k]=rd(k,u[k])});if(x.p==null)x.p=0;
+  const u=fcUnit(),x={name:n,snack:d.cat===SNC,cat:d.cat,u:d.u};if(d.pic)x.pic=d.pic;const was=d.code?D.codes[d.code]:D.foods[d.i];x.at=d.m==='edit'?(was&&was.at||0):Date.now();if(+d.g>0)x.g=+d.g;N5.forEach(([k])=>{if(u[k]!=null)x[k]=rd(k,u[k])});if(x.p==null)x.p=0;
   if(d.m==='edit'){if(d.code)D.codes[d.code]=x;else D.foods[d.i]=x;save();buzz([10,30,10]);FC=null;fcList();return}
-  fcClose();if(d.code){D.codes[d.code]=x;popEnd(d.code);scAdd(d.code,q)}else{keepFood(x);addFood(x,q);fx={name:'',p:'',snack:false,open:false,err:''};persistMeal();save();body()}buzz([10,30,10])}
-function fcList(){FC=null;$('#fcP').hidden=false;const li=(x,a)=>`<button type="button" class="li" ${a}><div>${esc(x.name)}<small>1${esc(x.u||'個')}${x.g?`(${x.g}g)`:''}</small></div><span>P ${r1(+x.p||0)}g<small>${x.k?Math.round(x.k)+'kcal':'kcalなし'}</small></span></button>`;
-  const C=Object.entries(D.codes),M=D.foods.map((x,i)=>[i,x]).reverse();
-  fcW().innerHTML=hd('登録した商品')+`<div class="b"><p class="tip">押すと名前や数字を直せます</p>${C.length?`<h3>バーコードで登録</h3>${C.reverse().map(([k,x])=>li(x,`data-c="${esc(k)}"`)).join('')}`:''}${M.length?`<h3>バーコードなし</h3>${M.map(([i,x])=>li(x,`data-m="${i}"`)).join('')}`:''}</div><div class="act"><button type="button" class="full" id="fcNo">閉じる</button></div>`}
-$('#fcP').addEventListener('input',e=>{const d=FC,t=e.target,x=t.value;if(!d)return;if(t.id==='fcN'){d.name=x;return}if(t.id==='fcG')d.g=x;else if(t.id==='fcE')d.eg=x;else if(t.dataset.n)d.v[t.dataset.n]=x===''?null:Math.max(0,+x||0);fcUpd()});
+  const scan=!$('#scUI').hidden;fcClose();
+  if(d.code)D.codes[d.code]=x;else if(d.i>=0)D.foods[d.i]=x;else keepFood(x);
+  if(d.code&&scan){popEnd(d.code);scAdd(d.code,q)}else{addFood(d.code?{...x,code:d.code}:x,q);persistMeal();save();body()}buzz([10,30,10])}
+let lf='';
+function fcList(){FC=null;$('#fcP').hidden=false;$('#fcSh').hidden=true;if(lf&&lf!=='未分類'&&!D.cats.includes(lf))lf='';
+  const L=prods().filter(p=>!lf||catOf(p[1])===lf),sl=$('#fcLc')?$('#fcLc').scrollLeft:0;
+  fcW().innerHTML=hd('登録した商品')+`<div class="b"><p class="tip">押すと写真・ジャンル・数字を直せます</p><div class="cats" id="fcLc">${catBar(lf,true)}</div>${L.map(([k,x])=>`<button type="button" class="li" data-pk="${esc(k)}">${pic(x)}<div>${esc(x.name)}<small>${esc(catOf(x))}・1${esc(x.u||'個')}${x.g?`(${x.g}g)`:''}</small></div><span>P ${r1(+x.p||0)}g<small>${x.k?Math.round(x.k)+'kcal':'kcalなし'}</small></span></button>`).join('')||'<p class="tip" style="margin-top:14px">このジャンルの商品はまだありません</p>'}
+  ${lf&&lf!=='未分類'&&lf!==SNC?`<button type="button" class="dl" id="fcGd">「${esc(lf)}」のジャンルを消す</button>`:''}</div><div class="act"><button type="button" class="full" id="fcNo">閉じる</button></div>`;$('#fcLc').scrollLeft=sl}
+$('#fcP').addEventListener('input',e=>{const d=FC,t=e.target,x=t.value;if(!d)return;if(t.id==='fcNc')return;if(t.id==='fcN'){d.name=x;if(!d.tc){const g=guess(x);if(g!==d.cat){d.cat=g;fcCats()}}return}if(t.id==='fcG')d.g=x;else if(t.id==='fcE')d.eg=x;else if(t.dataset.n)d.v[t.dataset.n]=x===''?null:Math.max(0,+x||0);fcUpd()});
 $('#fcP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='fcF')return;
-  if(b.dataset.c||b.dataset.m!=null){const c=b.dataset.c,x=c?D.codes[c]:D.foods[+b.dataset.m];buzz(6);fcOpen({m:'edit',code:c||null,i:+b.dataset.m,o:{v:x,u:x.u,g:x.g},name:x.name,snack:x.snack});return}
+  if(b.dataset.ph){fcShoot(b.dataset.ph);return}
+  if(b.dataset.pk){const p=prodAt(b.dataset.pk);buzz(6);if(p.x)fcProd('edit',p);return}
+  if(b.id==='fcGd'||b.id==='fcDel'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=b.id==='fcGd'?'もう一度押すと消す(商品は未分類で残る)':'もう一度押すと消す(食べた記録は残る)';buzz(6);return}
+    if(b.id==='fcGd'){[...Object.values(D.codes),...D.foods].forEach(x=>{if(x.cat===lf)x.cat=''});D.cats=D.cats.filter(c=>c!==lf);lf=''}else if(FC.code)delete D.codes[FC.code];else D.foods.splice(FC.i,1);
+    save();buzz(12);fcList();return}
+  if(!FC&&b.dataset.g!=null){lf=b.dataset.g;buzz(6);fcList();return}
   if(b.id==='fcNo'){buzz(6);fcBack();return}if(b.id==='fcOk'){fcSave();return}
-  const d=FC;if(!d)return;if(b.id==='fcS'){d.snack=!d.snack;b.classList.toggle('on',d.snack);buzz(6);return}
+  const d=FC;if(!d)return;if(b.id==='fcPh'){$('#fcSh').hidden=false;$('#fcSh [data-ph="off"]').hidden=!d.pic;buzz(6);return}
+  if(b.dataset.gnew!=null){d.add=true;fcCats();return}
+  if(b.dataset.g!=null){d.cat=d.cat===b.dataset.g?'':b.dataset.g;d.tc=true;fcCats();buzz(6);return}
   if(b.id==='fcX'){d.re();return}
   if(b.dataset.q){if(b.dataset.q==='g'){if(!(+d.g>0)){fcShake($('#fcG'));return}d.gm=true}else{d.gm=false;d.q=+b.dataset.q}buzz(6);fcUpd();if(d.gm)$('#fcE').focus()}});
 
@@ -1683,11 +1745,11 @@ function scAdd(code,q=1){const f=addFood({...D.codes[code],code},q);
   scSess=[code,...scSess.filter(x=>x!==code)];tray(code);flash(`＋ ${f.name} ${qn(f)}`);buzz(12);persistMeal();save()}
 function onCode(code){if(scBusy||$('#scUI').hidden)return;const now=Date.now(),l=scLast[code];scLast[code]=now;if(l&&now-l<2500)return;
   scBusy=true;
-  if(D.codes[code]){const x=D.codes[code];buzz(12);fcOpen({m:'again',code,o:{v:x,u:x.u,g:x.g},name:x.name,snack:x.snack,no:()=>popEnd(code)});return}
+  if(D.codes[code]){buzz(12);fcProd('again',{code,i:-1,x:D.codes[code]},()=>popEnd(code));return}
   $('#scMsg').textContent='調べています…';lookup(code).then(r=>{$('#scMsg').textContent='バーコードを枠に入れてください';
     if($('#scUI').hidden){scBusy=false;return}
     if(r.ok)fcCode(code,r,r.o);else popMiss(code,r)})}
-const fcCode=(code,r,o)=>fcOpen({m:'new',code,o,name:r.name,snack:r.snack,re:OCR?()=>scanShoot(code,{...r,name:FC?FC.name:r.name,snack:FC?FC.snack:r.snack}):null,no:()=>popEnd(code)});
+const fcCode=(code,r,o)=>fcOpen({m:'new',code,o,name:r.name,snack:r.snack,cat:r.cat,tc:r.tc,pic:r.pic,re:OCR?()=>scanShoot(code,{...r,...carry()}):null,no:()=>popEnd(code)});
 const SNK=/snack|confection|chocolate|biscuit|cookie|cand(y|ie)|crisp|chips|cake|pastr|dessert|sweet|ice-cream|gum|wafer/;
 async function lookup(code){const H=NP&&NP.CapacitorHttp;if(!H)return{net:true};
   let j;try{const r=await H.get({url:`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_ja,generic_name,product_quantity,serving_quantity,nutriments,categories_tags`,headers:{'User-Agent':'PunittoToDo/1.0 (personal Android app)'},connectTimeout:9000,readTimeout:9000});
@@ -2027,7 +2089,8 @@ function replaceAll(o,label){
   }
   const c=counts(o.keys);
   try{LS.setItem(FLASH,JSON.stringify({b:label,m:Object.entries(c).map(([k,v])=>`${k} ${v}件`).join('・')+'を復元しました'}))}catch(e){}
-  location.reload();
+  const go=()=>location.reload();
+  if(o.pics&&window.PTPics)PTPics.put(o.pics).then(go,go);else go();
   return null;
 }
 
@@ -2050,7 +2113,8 @@ function toast(lb,msg,bad){const t=$('#bktoast');t.querySelector('b').textConten
 function marked(){try{LS.setItem(META,JSON.stringify({lastExport:new Date().toISOString()}))}catch(e){}status()}
 
 async function exportNow(){
-  const o=snapshot(),json=JSON.stringify(o,null,1),d=new Date();
+  const o=snapshot();try{if(window.PTPics)o.pics=await PTPics.all()}catch(e){}
+  const json=JSON.stringify(o,null,1),d=new Date();
   const name=`punitto-todo-backup-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
   buzz(10);
   if(NP&&NP.Filesystem&&NP.Share){
