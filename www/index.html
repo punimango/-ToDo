@@ -77,7 +77,7 @@ header::after{content:"";position:absolute;inset:0;pointer-events:none;backgroun
 /* ---------- タイムテーブル(紙) ---------- */
 #scroller{flex:1;margin:0 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--paper);border:2px solid var(--ink);border-bottom:0;position:relative}
 #scroller::-webkit-scrollbar{display:none}
-#grid{position:relative;height:calc(var(--h)*22);background:
+#grid{position:relative;height:calc(var(--h)*24);background:
   repeating-linear-gradient(to bottom,var(--ink) 0 1.5px,transparent 1.5px var(--h),rgba(13,13,13,.16) var(--h) calc(var(--h) + 1px),transparent calc(var(--h) + 1px) calc(var(--h)*2))}
 #grid::before{content:"";position:absolute;right:0;top:0;width:60%;height:260px;pointer-events:none;background-image:radial-gradient(rgba(13,13,13,.16) .9px,transparent 1.1px);background-size:5px 5px;-webkit-mask:linear-gradient(215deg,#000 0,transparent 55%);mask:linear-gradient(215deg,#000 0,transparent 55%)}
 #grid.sl{animation:sl .22s cubic-bezier(.2,.9,.3,1)}#grid.sr{animation:sr .22s cubic-bezier(.2,.9,.3,1)}
@@ -116,8 +116,12 @@ header::after{content:"";position:absolute;inset:0;pointer-events:none;backgroun
 .ph.tap{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--m1) 30%,transparent) 0 6px,transparent 6px 12px);border-color:var(--m1);animation:mask .25s cubic-bezier(.2,.9,.3,1)}
 .ph.tap::after{content:"NEW";color:var(--m1)}
 @keyframes mask{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.ev.cut{border-bottom-style:dashed;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:3px 0 0 var(--ink)}
+.ev.cont{border-top-style:dashed;border-top-left-radius:0!important;border-top-right-radius:0!important}
+.ev .cn{position:relative;z-index:2;display:inline-block;font:900 9px var(--fj);background:var(--ink);color:var(--paper);padding:1px 5px;border-radius:3px;margin-bottom:2px}
+.ev .cn.cb{position:absolute;right:4px;bottom:3px;margin:0}.ev .cn.cl{right:auto;left:6px}
 .mid{position:absolute;left:0;right:0;height:0;border-top:3px solid var(--ink);pointer-events:none;z-index:1}
-.mid::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--h,48px)*4);background:repeating-linear-gradient(-45deg,rgba(13,13,13,.035) 0 6px,transparent 6px 12px);pointer-events:none}
+.mid::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--h,48px)*6);background:repeating-linear-gradient(-45deg,rgba(13,13,13,.035) 0 6px,transparent 6px 12px);pointer-events:none}
 #times .midl{position:absolute;left:2px;margin-top:-17px;font:900 9px var(--fj);background:var(--ink);color:var(--paper);padding:1px 4px;border-radius:3px;z-index:2}
 #times span.nx{color:var(--steel)}
 .now{position:absolute;left:0;right:0;height:3px;background:var(--grad);pointer-events:none;z-index:2}
@@ -610,7 +614,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const id=openSheet(
 
 <script>
 {
-const START=6,END=28,SNAP=15,KEY='punitodo-v1',WD='日月火水木金土',WE=['SUN','MON','TUE','WED','THU','FRI','SAT'],MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const START=6,END=30,SNAP=15,KEY='punitodo-v1',WD='日月火水木金土',WE=['SUN','MON','TUE','WED','THU','FRI','SAT'],MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const $=s=>document.querySelector(s);
 const H=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||48;
 const chips=document.getElementById('chips'),HANDLE=30;
@@ -637,7 +641,7 @@ const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return dayKey(d)};
 const weekStart=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
-const fmt=m=>(m>=1440?'翌':'')+Math.floor(m/60)%24+':'+pad(m%60);
+const fmt=m=>'翌'.repeat(Math.floor(m/1440))+Math.floor(m/60)%24+':'+pad(m%60);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const NP=(()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?(C.Plugins||{}):null})();
 const buzz=n=>{try{
@@ -683,9 +687,15 @@ function lanes(list){
 function weekNo(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 const sizeCls=ht=>(ht<30?' short xs':ht<50?' short':ht<64?' mid':'')+(ht>=70?' lb':'');
 const lcOf=ht=>Math.max(1,Math.floor((ht-(ht>=70?55:36))/15));
+// 日をまたぐ予定(終わりが翌6:00より後)は、次の日の列に続きを出す
+function pieces(k,yk){const out=[];
+  for(const t of tasks){
+    if(t.day===k){const v=Math.min(t.dur,END*60-t.start);out.push(v<t.dur?{...t,_v:v,_cut:1,_src:t}:{...t,_v:t.dur,_src:t})}
+    else if(t.day===yk&&t.start+t.dur>END*60){const v=t.start+t.dur-END*60;out.push({...t,start:START*60,_v:Math.min(v,(END-START)*60),_cont:1,_src:t})}}
+  return out}
 function evHTML(t,h,i,k){
-  const ht=Math.max(t.dur/60*h-3,22);
-  return `<div class="ev c-${t.cat}${t.done?' done':''}${sizeCls(ht)}" data-id="${esc(t.id)}" style="--lc:${lcOf(ht)};--i:${k};top:${(t.start-START*60)/60*h+1}px;height:${ht}px;left:calc(${t._l/t._n*100}% + 3px);width:calc(${100/t._n}% - 6px)"><button class="ck" data-ck aria-label="完了にする">${CHECK}</button><span class="gl"></span><span class="rt" data-rt></span><span class="bd">No.${pad(i+1)} — ${t.dur}MIN</span><b>${t.hab?`<span class="htg">${HTAG[t.hab.kind]||''}</span>`:''}${t.memo?MEMO_IC:''}${esc(t.title)}</b><small>${fmt(t.start)}–${fmt(t.start+t.dur)}</small><span class="rs" data-rs></span></div>`;
+  const v=t._v!=null?t._v:t.dur,ht=Math.max(v/60*h-3,22);
+  return `<div class="ev c-${t.cat}${t.done?' done':''}${sizeCls(ht)}${t._cut?' cut':''}${t._cont?' cont':''}" data-id="${esc(t.id)}"${t._cont?' data-cont="1"':''} style="--lc:${lcOf(ht)};--i:${k};top:${(t.start-START*60)/60*h+1}px;height:${ht}px;left:calc(${t._l/t._n*100}% + 3px);width:calc(${100/t._n}% - 6px)"><button class="ck" data-ck aria-label="完了にする">${CHECK}</button><span class="gl"></span><span class="rt" data-rt></span>${t._cont?'<span class="cn cb cl">▲ 前日から</span>':''}<span class="bd">No.${pad(i+1)} — ${t.dur}MIN</span><b>${t.hab?`<span class="htg">${HTAG[t.hab.kind]||''}</span>`:''}${t.memo?MEMO_IC:''}${esc(t.title)}</b><small>${t._cont?fmt(t._src.start)+'–'+fmt(t._src.start+t.dur):fmt(t.start)+'–'+fmt(t.start+t.dur)}</small>${t._cut?'<span class="cn cb">翌日へ ▼</span>':'<span class="rs" data-rs></span>'}</div>`;
 }
 function render(){
   const h=H(),tk=todayK(),days=[0,1,2].map(i=>addDays(first,i)),mon=weekStart(first);
@@ -706,7 +716,7 @@ function render(){
   let ek=0;
   cols.forEach((c,i)=>{
     const k=days[i];c.dataset.day=k;
-    c.innerHTML=lanes(tasks.filter(t=>t.day===k)).map((t,i)=>evHTML(t,h,i,ek++)).join('')+
+    c.innerHTML=lanes(pieces(k,addDays(k,-1)).map(x=>({...x,dur:x._v,_dur:x.dur}))).map(x=>({...x,dur:x._dur})).map((t,i)=>evHTML(t,h,i,ek++)).join('')+
       `<i class="mid" style="top:${(24-START)*h}px"></i>`+
       (k===nk&&nm>=START*60?`<div class="now" style="top:${(nm-START*60)/60*h}px"></div>`:'');
   });
@@ -745,7 +755,7 @@ function down(e){
   const el=tg.closest('.ev,.chip');
   if(!el){if(tg.closest('#scroller'))sw={x:p.x,y:p.y,col:hadDial||tg.closest('.gev')?null:tg.closest('.col')};return}
   const ck=!!tg.closest('[data-ck]');
-  press={el,ck,x:p.x,y:p.y,timer:ck?0:setTimeout(()=>{if(press)startDrag(press.el,press.x,press.y)},260)};
+  press={el,ck,x:p.x,y:p.y,timer:ck||el.dataset.cont?0:setTimeout(()=>{if(press)startDrag(press.el,press.x,press.y)},260)};
 }
 function move(e){
   const p=pt(e);
@@ -804,11 +814,11 @@ function place(){
   if(col){
     const top=d.y-d.oy-col.getBoundingClientRect().top;
     let s=Math.round((START*60+top/h*60)/SNAP)*SNAP;
-    s=Math.max(START*60,Math.min(END*60-d.t.dur,s));
+    s=Math.max(START*60,Math.min(END*60-SNAP,s));
     target={day:col.dataset.day,start:s};
     if(!ph){ph=document.createElement('div');ph.className='ph'}
     if(ph.parentNode!==col)col.appendChild(ph);
-    ph.style.top=(s-START*60)/60*h+1+'px';ph.style.height=Math.max(d.t.dur/60*h-3,22)+'px';
+    ph.style.top=(s-START*60)/60*h+1+'px';ph.style.height=Math.max(Math.min(d.t.dur,END*60-s)/60*h-3,22)+'px';
     $('#gt').textContent=fmt(s)+'–'+fmt(s+d.t.dur);
     if(!d.target||d.target.start!==s||d.target.day!==target.day)buzz(4);
   }else{
@@ -839,18 +849,18 @@ function endDrag(cancel){
   delete d.t.sample;save();render();anim(findEl(d.t.id),'plop');buzz(15);
 }
 function startResize(el,p,edge){
-  const t=tasks.find(z=>z.id===el.dataset.id);if(!t)return;
+  const t=tasks.find(z=>z.id===el.dataset.id);if(!t)return;if(el.dataset.cont&&edge==='t')return;
   rs={t,el,edge,y0:p.y,d0:t.dur,s0:t.start};el.classList.add('rsz');document.body.classList.add('dragging');buzz(8);
 }
 function doResize(p){
   const r=rs,h=H(),dm=Math.round((p.y-r.y0)/h*60/SNAP)*SNAP;
   let ns=r.t.start,nd;
   if(r.edge==='t'){const end=r.s0+r.d0;ns=Math.max(START*60,Math.min(end-SNAP,r.s0+dm));nd=end-ns}
-  else nd=Math.max(SNAP,Math.min(END*60-r.t.start,r.d0+dm));
+  else nd=Math.max(SNAP,Math.min(r.el.dataset.cont?1440:END*60-r.t.start,r.d0+dm));
   if(nd===r.t.dur&&ns===r.t.start)return;
   r.t.start=ns;r.t.dur=nd;buzz(4);
-  const ht=Math.max(nd/60*h-3,22);
-  r.el.style.top=(ns-START*60)/60*h+1+'px';
+  const ht=Math.max((r.el.dataset.cont?ns+nd-END*60:Math.min(nd,END*60-ns))/60*h-3,22);
+  if(!r.el.dataset.cont)r.el.style.top=(ns-START*60)/60*h+1+'px';
   r.el.style.height=ht+'px';r.el.classList.remove('short','xs','mid','lb');{const bd=r.el.querySelector('.bd');bd.textContent=bd.textContent.replace(/\d+MIN/,nd+'MIN')}sizeCls(ht).split(' ').filter(Boolean).forEach(c=>r.el.classList.add(c));r.el.style.setProperty('--lc',lcOf(ht));
   r.el.querySelector('small').textContent=fmt(ns)+'–'+fmt(ns+nd);
 }
@@ -1084,6 +1094,12 @@ if(NP){
 .lf .favsv{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:10px 12px;border:2px dashed var(--ink);background:transparent;font:900 13.5px var(--fj);color:var(--ink);text-align:left}
 .lf .favsv i{width:18px;height:18px;flex:none;background:var(--silver);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background .2s,transform .2s var(--ez)}
 .lf .favsv.on{border-style:solid;background:var(--ink);color:var(--paper)}.lf .favsv.on i{background:var(--ac);transform:rotate(72deg) scale(1.1)}
+.lf .tsp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.lf .tsp>div{display:flex;align-items:center;border:2px solid var(--ink);background:var(--white);border-radius:10px;overflow:hidden;position:relative;padding-top:14px}
+.lf .tsp small{position:absolute;left:8px;top:3px;font:900 10px var(--fj);color:var(--steel)}
+.lf .tsp button{width:40px;height:40px;border:0;background:var(--paper2);font:900 22px/1 var(--fj);color:var(--ink);touch-action:none}
+.lf .tsp button:active{background:var(--ink);color:var(--paper)}
+.lf .tsp b{flex:1;text-align:center;font-family:var(--fd);font-weight:400;font-size:19px;white-space:nowrap}
 .lf .hb-in{display:block;width:100%;height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:700 16px var(--fj);padding:0 14px;box-shadow:4px 4px 0 var(--ink);outline:none}
 .lf .hb-in:focus{box-shadow:4px 4px 0 var(--m1)}
 .lf .hb-in.er{border-color:var(--err);box-shadow:4px 4px 0 var(--err)}
@@ -1305,6 +1321,8 @@ html.pt-scan body>*:not(#scUI):not(#fcP){visibility:hidden!important}
     <p class="eb" id="laE">ADD</p>
     <h2 id="laH">なにを追加する？</h2>
     <p class="when" id="laSlot" hidden></p>
+    <div id="laTimeW" hidden><div class="tsp"><div><small>はじめ</small><button type="button" data-ts="s" data-v="-15" aria-label="15分早く">−</button><b id="laTs"></b><button type="button" data-ts="s" data-v="15" aria-label="15分遅く">+</button></div>
+      <div><small>おわり</small><button type="button" data-ts="e" data-v="-15" aria-label="15分早く">−</button><b id="laTe"></b><button type="button" data-ts="e" data-v="15" aria-label="15分遅く">+</button></div></div></div>
     <div class="two" id="laTyp"><button type="button" data-t="one">単発<small>1回だけ</small></button><button type="button" data-t="habit">習慣<small>くり返す</small></button></div>
     <div id="laOne">
       <div id="laFavW" hidden><label>SAVED / よく使う<button type="button" class="favtg" id="laFavEd">整理</button></label><div class="pills favs" id="laFavs"></div></div>
@@ -1371,7 +1389,7 @@ const K={study:{en:'STUDY',jp:'勉強',ic:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.
   weight:{en:'WEIGHT',jp:'体重',ic:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/>'},
   work:{en:'WORK',jp:'バイト',ic:'<rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/>'}};
 const KS=Object.keys(K),DW='日月火水木金土';
-const tm=m=>`${m>=1440?'翌':''}${Math.floor(m/60)%24}:${pad(m%60)}`;
+const tm=m=>`${'翌'.repeat(Math.floor(m/1440))}${Math.floor(m/60)%24}:${pad(m%60)}`;
 
 /* ---- 保存 ---- */
 let D={schema:1,settings:{proteinTarget:60},subjects:{'国語':['古文','現代文'],'英語':['文法','英単語'],'数学':[]},exercises:['ベンチプレス','スクワット','デッドリフト'],habits:[],logs:[],foods:[],codes:{},favs:[]};
@@ -1433,9 +1451,10 @@ function paintAdd(){
   $('#laE').textContent=ed?'EDIT':mode==='slot'?'ADD — TIME':'ADD';
   {const hd=ed&&edT.hab?(edT.day||edT.hab.date):null;$('#laH').textContent=ed?(edT.hab?(!hd||hd===today()?'今日の習慣':`${+hd.slice(5,7)}/${+hd.slice(8)}の習慣`):'タスクを編集'):'なにを追加する？'}
   $('#laTyp').hidden=ed||mode==='slot';
-  $('#laSlot').hidden=!(mode==='slot'||(ed&&edT.day));
-  if(ed&&edT.day){const[y,m,d]=edT.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(edT.start)}〜${tm(edT.start+(edT.dur||60))}`}
-  if(mode==='slot'){const[y,m,d]=slot.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(slot.start)}〜${tm(slot.start+60)} に追加`}
+  $('#laSlot').hidden=!(mode==='slot'||(ed&&edT.day));$('#laTimeW').hidden=$('#laSlot').hidden;
+  if(ed&&edT.day){const[y,m,d]=edT.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(tS)}〜${tm(tE)}`}
+  if(mode==='slot'){const[y,m,d]=slot.day.split('-').map(Number),w=new Date(y,m-1,d).getDay();$('#laSlot').textContent=`${m}/${d}(${DW[w]}) ${tm(tS)}〜${tm(tE)} に追加`}
+  if(!$('#laTimeW').hidden){$('#laTs').textContent=tm(tS);$('#laTe').textContent=tm(tE)}
   $('#laOneTip').hidden=ed||mode==='slot';  {const one=(mode==='slot'||(!ed&&at==='one')),inF=ed&&!edT.hab&&(D.favs||[]).some(f=>f.title===edT.title);
    $('#laFavW').hidden=!(one&&(D.favs||[]).length);
    if(one){$('#laFavs').innerHTML=(D.favs||[]).map((f,i)=>`<button type="button" class="c-${f.cat} fav${favEd?' ed':''}" data-fav="${i}"><s></s><span></span>${favEd?'<em>×</em>':''}</button>`).join('');
@@ -1463,7 +1482,8 @@ function commitNew(){const n=$('#laNew');if(!n)return;const v=n.value.trim();con
   paintAdd()}
 let col='mint',colT=false;
 let favOn=false,favEd=false;
-function openAdd(m,t,sl){favOn=false;favEd=false;mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode==='add')setTimeout(()=>$('#laName').focus(),250)}
+let tS=0,tE=0;
+function openAdd(m,t,sl){favOn=false;favEd=false;mode=m||'add';edT=t||null;col=edT?(edT.cat||'lemon'):'mint';colT=false;slot=sl||null;tS=edT&&edT.day?edT.start:slot?slot.start:0;tE=edT&&edT.day?edT.start+edT.dur:slot?slot.start+60:0;delSure=false;at='one';delId=null;adding=null;$('#laName').value=edT?edT.title:'';$('#laMemo').value=edT&&edT.memo||'';$('#laErr').textContent='';$('#laName').classList.remove('er');paintAdd();$('#lfAdd').classList.add('show');openedAt=Date.now();buzz(8);if(mode==='add')setTimeout(()=>$('#laName').focus(),250)}
 window.PTEdit=(t,sl)=>{if(t)openAdd('edit',t);else openAdd(sl?'slot':'add',null,sl);return true};
 $('#lfAdd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){at=b.dataset.t;paintAdd();buzz(6)}
@@ -1477,10 +1497,10 @@ $('#laName').addEventListener('input',()=>{$('#laErr').textContent='';$('#laName
 $('#laName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#laOk').click()}});
 $('#laOk').addEventListener('click',()=>{
   const memo=$('#laMemo').value.trim();
-  if(mode==='edit'){if(!edT.hab){const v=$('#laName').value.trim();if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}PTTasks.update(edT.id,{title:v,memo,cat:col})}else{PTTasks.update(edT.id,{memo,cat:col});const h=D.habits.find(x=>x.id===edT.hab.hid);if(h&&h.cat!==col){h.cat=col;save()}}
+  if(mode==='edit'){if(!edT.hab){const v=$('#laName').value.trim();if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}PTTasks.update(edT.id,{title:v,memo,cat:col,...(edT.day?{start:tS,dur:tE-tS}:{})})}else{PTTasks.update(edT.id,{memo,cat:col,...(edT.day?{start:tS,dur:tE-tS}:{})});const h=D.habits.find(x=>x.id===edT.hab.hid);if(h&&h.cat!==col){h.cat=col;save()}}
     $('#lfAdd').classList.remove('show');buzz(10);return}
   if(mode==='slot'){const v=$('#laName').value.trim();if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
-    if(favOn)favSave(v,memo);PTTasks.add({title:v,cat:col,day:slot.day,start:slot.start,dur:60,...(memo?{memo}:{})});$('#lfAdd').classList.remove('show');buzz([10,30,10]);return}
+    if(favOn)favSave(v,memo);PTTasks.add({title:v,cat:col,day:slot.day,start:tS,dur:tE-tS,...(memo?{memo}:{})});$('#lfAdd').classList.remove('show');buzz([10,30,10]);return}
   if(at==='one'){const v=$('#laName').value.trim();
     if(!v){$('#laName').classList.add('er');$('#laErr').textContent='名前を入れてください';buzz(20);return}
     if(favOn)favSave(v,memo);PTTasks.add({title:v,cat:col,day:null,start:0,dur:60,...(memo?{memo}:{})})}
@@ -1499,6 +1519,14 @@ $('#laFavEd').addEventListener('click',e=>{e.preventDefault();favEd=!favEd;paint
 $('#laFavSv').addEventListener('click',()=>{if(mode==='edit'){const v=$('#laName').value.trim()||edT.title;const has=(D.favs||[]).some(f=>f.title===v);
     if(has){D.favs=D.favs.filter(f=>f.title!==v);save()}else favSave(v,$('#laMemo').value.trim());paintAdd();buzz(8);return}
   favOn=!favOn;paintAdd();buzz(6)});
+// 時間の±(長押しで連続)
+(()=>{let rep=0,tmr=0;const step=b=>{const v=+b.dataset.v;
+    if(b.dataset.ts==='s'){tS=Math.max(6*60,Math.min(30*60-15,tS+v));if(tE<=tS)tE=tS+15;if(tE-tS>1440)tE=tS+1440}
+    else{tE=Math.max(tS+15,Math.min(tS+1440,tE+v))}
+    paintAdd();buzz(4)};
+  const stop=()=>{clearTimeout(tmr);clearInterval(rep);tmr=rep=0};
+  $('#laTimeW').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ts]');if(!b)return;e.preventDefault();step(b);tmr=setTimeout(()=>{rep=setInterval(()=>step(b),70)},380)});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>$('#laTimeW').addEventListener(n,stop));})();
 $('#laCols').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;col=b.dataset.lc;colT=true;paintAdd();buzz(6)});
 $('#laDel').addEventListener('click',()=>{if(!delSure){delSure=true;paintAdd();buzz(10);return}PTTasks.remove([edT.id]);$('#lfAdd').classList.remove('show');buzz(20)});
 $('#laSkip').addEventListener('click',()=>{const h=edT.hab;D.skips=D.skips||{};D.skips[h.hid+'|'+(edT.day||h.date||today())]=1;
@@ -2266,7 +2294,7 @@ const mins=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
 const ttl=t=>(t.done?'✓ ':'')+t.title;
 const sig=t=>[t.day,t.start,t.dur,ttl(t)].join('|');
 // 深夜(翌4:00まで)は前の日の続きとして扱う
-const LATE=4*60;
+const LATE=6*60;
 const place=t=>{let day=dk(t),m=mins(t);if(m<LATE){const d=new Date(t);d.setDate(d.getDate()-1);day=dk(d.getTime());m+=1440}return{day,m}};
 async function perm(){if(!CAL)return false;try{const r=await CAL.requestFullCalendarAccess();return r&&r.result==='granted'}catch(e){return false}}
 async function loadCals(){try{cals=((await CAL.listCalendars()).result||[]).filter(c=>c&&c.id)}catch(e){cals=[]}

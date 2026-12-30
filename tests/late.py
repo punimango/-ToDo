@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844},has_touch=True);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_timeout(1500)
     k=pg.evaluate("document.querySelectorAll('#grid .col')[0].dataset.day")
-    ok(pg.locator('#times span:not(.nt)').count()==22,'時刻の目盛りが6時〜翌4時')
+    ok(pg.locator('#times span:not(.nt)').count()==24,'時刻の目盛りが6時〜翌6時')
     ok(pg.locator('#times .midl').count()==1 and pg.locator('#grid .mid').count()==3,'0時の線と翌日の札')
     pg.evaluate(f"PTTasks.add({{title:'深夜作業',cat:'sky',day:'{k}',start:1380,dur:150}})");pg.wait_for_timeout(400)
     t=pg.evaluate("PTTasks.all().find(t=>t.title==='深夜作業')");ok(t['start']+t['dur']==1530,'23:00〜翌1:30を置ける')
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     # 空きタップ(深夜)で翌の時刻
     pg.evaluate("document.getElementById('scroller').scrollTop=99999");pg.wait_for_timeout(300)
     box=pg.locator('.col').nth(1).bounding_box();pg.tap('.col >> nth=1',position={'x':20,'y':box['height']-30});pg.wait_for_timeout(700)
-    ok('翌3:' in pg.inner_text('#laSlot'),'深夜の空きタップは「翌3:00」 '+pg.inner_text('#laSlot'))
+    ok('翌5:' in pg.inner_text('#laSlot'),'深夜の空きタップは「翌5:00」 '+pg.inner_text('#laSlot'))
     pg.click('#lfAdd [data-close]');pg.wait_for_timeout(300)
     for v in ('grow','log','todo'):pg.evaluate(f"PTNav.go('{v}')");pg.wait_for_timeout(600)
     ok(not errs,'JSエラーなし '+str(errs))
