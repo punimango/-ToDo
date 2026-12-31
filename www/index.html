@@ -477,7 +477,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
     <div class="thg si" style="--i:2" id="thg"></div>
     <p class="tnote si" style="--i:3">押すとすぐ全体の色が変わります。予定の色は変わりません。</p>
     <section class="bk si" style="--i:4" aria-label="バックアップ">
-      <p class="eb">DATA — 04<span id="appVer" style="float:right;letter-spacing:.12em"></span></p>
+      <p class="eb">DATA — 05<span id="appVer" style="float:right;letter-spacing:.12em"></span></p>
       <h3>BACKUP / RESTORE</h3>
       <div class="bk-st" id="bkSt"><span class="lamp"></span><span id="bkStT">まだバックアップしていません</span><em id="bkCnt"></em></div>
       <div class="bk-row">
@@ -1648,7 +1648,7 @@ const closeDone=()=>{$('#lfDone').classList.remove('show');adding=null};
 $('#ldNo').addEventListener('click',()=>{if(cur.kind==='weight'&&!cur.task){closeDone();return}if(cur.kind==='meal'&&!cur.task){persistMeal();closeDone();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)});
 $('#lfDone').addEventListener('click',e=>{if(e.target.id==='lfDone'&&Date.now()-openedAt>450){if(!cur.task){$('#ldNo').click();return}const id=cur.task.id;closeDone();if(!editOnly)PTTasks.undone(id)}});
 $('#ldOk').addEventListener('click',()=>{const k=cur.kind,t=cur.task;
-  if(!t&&k==='weight'){const o=wToday();D.logs=D.logs.filter(l=>l!==o);D.logs.push({id:o?o.id:uid(),kind:'weight',habitId:null,taskId:null,date:today(),at:new Date().toISOString(),kg:val});save();closeDone();recDot();buzz([10,30,10]);return}
+  if(!t&&k==='weight'){const o=wToday();D.logs=D.logs.filter(l=>l!==o);D.logs.push({id:o?o.id:uid(),kind:'weight',habitId:null,taskId:null,date:today(),at:new Date().toISOString(),kg:val});save();closeDone();recDot();document.dispatchEvent(new CustomEvent('punitodo:weight'));buzz([10,30,10]);return}
   const L={id:uid(),kind:k,habitId:cur.h.id||null,taskId:t.id,date:cur.date,at:new Date().toISOString()};
   if(k==='study'){if(!val){anim($('#ldV'));buzz(20);return}Object.assign(L,{minutes:val,subject:cur.h.subject||''})}
   else if(k==='work'){if(!val){anim($('#ldV'));buzz(20);return}L.minutes=val}
@@ -1901,7 +1901,7 @@ function popMiss(code,r){const pp=$('#scPop');
 /* ---- 共通 ---- */
 let openedAt=0;
 $('#lfAdd').addEventListener('click',e=>{if((e.target.id==='lfAdd'&&Date.now()-openedAt>450)||e.target.closest('[data-close]'))$('#lfAdd').classList.remove('show')});
-window.PTLife={back(){if(!$('#fcP').hidden){fcBack();return true}if(!$('#scUI').hidden){scanStop();return true}if($('#lfDone').classList.contains('show')){$('#ldNo').click();return true}if($('#lfAdd').classList.contains('show')){$('#lfAdd').classList.remove('show');return true}return false},data:()=>D};
+window.PTLife={back(){if(!$('#fcP').hidden){fcBack();return true}if(!$('#scUI').hidden){scanStop();return true}if($('#lfDone').classList.contains('show')){$('#ldNo').click();return true}if($('#lfAdd').classList.contains('show')){$('#lfAdd').classList.remove('show');return true}return false},data:()=>D,rec:tab=>openMeal(tab)};
 let lastK=today();
 setInterval(()=>{if(today()!==lastK){lastK=today();ensureToday()}},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastK=today();ensureToday()}});
@@ -2343,7 +2343,7 @@ function draw(){
   if(!G.on||!ext.length)return;
   const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'))||48,S=6*60;
   document.querySelectorAll('#grid .col').forEach(c=>{const k=c.dataset.day;if(!k)return;
-    ext.filter(e=>place(e.startDate).day===k).forEach(e=>{const s=Math.max(S,place(e.startDate).m),en=Math.min(28*60,s+Math.round((e.endDate-e.startDate)/6e4)),d=Math.max(15,en-s);if(en<=S)return;
+    ext.filter(e=>place(e.startDate).day===k).forEach(e=>{const s=Math.max(S,place(e.startDate).m),en=Math.min(30*60,s+Math.round((e.endDate-e.startDate)/6e4)),d=Math.max(15,en-s);if(en<=S)return;
       const tm=`${Math.floor(s/60)%24}:${pad(s%60)}–${Math.floor(en/60)%24}:${pad(en%60)}`,el=document.createElement('div');
       el.className='gev'+(d<=45?' sh':'');el.style.top=((s-S)/60*h+1)+'px';el.style.height=Math.max(20,d/60*h-3)+'px';
       el.innerHTML=d<=45?`<i>GCAL</i><b></b> ${tm}`:`<i>GCAL</i>${tm}<b></b>`;el.querySelector('b').textContent=e.title||'(予定)';
@@ -2376,6 +2376,107 @@ function paintSet(){if(!sec)return;
 })();
 window.PTGcal={sync,state:()=>G,ext:()=>ext};
 if(G.on)setTimeout(()=>sync('start'),800);
+})();
+</script>
+
+<style id="notice-css">
+/* 通知(タスクの時間・朝の体重) */
+.ntc{margin-top:14px}
+.ntc h3{margin:0 0 8px}
+.ntc .nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--white);border:2px solid var(--ink);padding:10px 12px;font:900 14px var(--fj)}
+.ntc .nrow+.nrow{border-top:0}
+.ntc .nrow small{display:block;margin-top:2px;font:700 11.5px/1.5 var(--fj);color:var(--gray)}
+.ntc .nrow.sub{background:var(--paper2)}
+.ntc .tg{flex:none;width:54px;height:30px;border:2px solid var(--ink);border-radius:15px;background:var(--silver);position:relative;padding:0;transition:background .2s}
+.ntc .tg::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--white);border:2px solid var(--ink);transition:left .2s var(--ez)}
+.ntc .tg.on{background:var(--grad)}.ntc .tg.on::after{left:26px}
+.ntc .nb{flex:none;display:flex;align-items:center;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--white)}
+.ntc .nb button{width:42px;height:42px;border:0;background:var(--paper2);color:var(--ink);font:900 20px/1 var(--fj);touch-action:none}
+.ntc .nb button:active{background:var(--ink);color:var(--paper)}
+.ntc .nb b{min-width:70px;text-align:center;font-family:var(--fd);font-weight:400;font-size:22px}
+.ntc .nst{margin:8px 0 0;font:700 11.5px/1.6 var(--fj);color:var(--gray)}
+.ntc .nst.err{color:var(--m1)}
+</style>
+<script id="notice">
+(()=>{
+const NP=(()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?(C.Plugins||{}):null})();
+const LN=NP&&NP.LocalNotifications;
+const KEY='punitodo-notice-v1',$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const buzz=()=>{try{NP&&NP.Haptics?NP.Haptics.impact({style:'LIGHT'}):navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const EVERY=10,MAX=12,WDAYS=14,TMAX=150; // 体重: 10分ごと・1回の朝に最大12回(2時間)。14日先まで予約(Androidの上限は1アプリ500件)
+let N={asked:false,task:true,weight:true,at:7*60};
+try{Object.assign(N,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(N))}catch(e){}};
+let err='',granted=false,busy=false,again=false,fresh=true,tmr=0,sent={};
+const hm=m=>`${Math.floor(m/60)}:${pad(m%60)}`,hm24=m=>`${Math.floor(m/60)%24}:${pad(m%60)}`;
+const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 1e6+((h>>>0)%2e9)};
+const base={smallIcon:'ic_stat_punitto',iconColor:'#FF3939',autoCancel:true};
+// いま予約しておくべき通知を全部作る
+function plan(){const now=Date.now()+3000,out={};
+  if(N.task){const l=[];for(const t of PTTasks.all()){if(!t.day||t.done||t.sample)continue;
+      const[y,m,d]=t.day.split('-').map(Number),at=new Date(y,m-1,d,0,t.start);if(at.getTime()>now)l.push({t,at})}
+    l.sort((a,b)=>a.at-b.at).slice(0,TMAX).forEach(({t,at})=>{const id=hash(t.id);
+      out[id]={...base,id,title:t.title,body:`${hm24(t.start)}〜${hm24(t.start+t.dur)}${t.memo?' ・ '+String(t.memo).split('\n')[0]:''}`,channelId:'task',extra:{k:'task',id:t.id},schedule:{at,allowWhileIdle:true}}})}
+  if(N.weight){const L=PTLife.data().logs,n0=new Date();
+    for(let d=0;d<WDAYS;d++){const day=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate()+d),k=dk(day);
+      if(L.some(l=>l.kind==='weight'&&l.date===k))continue;
+      const no=Math.round(Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())/864e5)%1000;
+      for(let i=0;i<MAX;i++){const at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,N.at+i*EVERY);if(at.getTime()<=now)continue;
+        const id=1000+no*20+i;
+        out[id]={...base,id,title:'体重を記録',body:i?`まだ記録していません(${i+1}回目)。押すとすぐ記録できます`:'おはよう。押すとすぐ記録できます',channelId:'weight',group:'weight',groupSummary:i===0,extra:{k:'weight'},schedule:{at,allowWhileIdle:true}}}}}
+  return out}
+const sig=n=>[n.title,n.body,n.schedule.at.getTime()].join('|');
+async function sync(){
+  if(!LN||!window.PTTasks||!window.PTLife)return;
+  if(busy){again=true;return}busy=true;
+  try{
+    granted=(await LN.checkPermissions()).display==='granted';
+    if(fresh){ // 起動のたびに一度まっさらにして、ずれや取りこぼしをなくす
+      const p=((await LN.getPending()).notifications||[]).map(n=>({id:n.id}));if(p.length)await LN.cancel({notifications:p});sent={};
+      for(const c of[{id:'task',name:'タスクの時間'},{id:'weight',name:'朝の体重'}])await LN.createChannel({...c,importance:4,vibration:true,visibility:1});
+      fresh=false}
+    const want=granted?plan():{};
+    const off=Object.keys(sent).filter(id=>!want[id]||sig(want[id])!==sent[id]);
+    if(off.length)await LN.cancel({notifications:off.map(id=>({id:+id}))});off.forEach(id=>delete sent[id]);
+    const add=Object.values(want).filter(n=>!sent[n.id]);
+    if(add.length)await LN.schedule({notifications:add});add.forEach(n=>sent[n.id]=sig(n));
+    // もう記録したのに残っている体重の通知を片付ける
+    const t=dk(new Date());if(!N.weight||PTLife.data().logs.some(l=>l.kind==='weight'&&l.date===t)){
+      const s=((await LN.getDeliveredNotifications()).notifications||[]).filter(n=>n.id>=1000&&n.id<21020).map(n=>n.id);
+      if(s.length)await LN.removeDeliveredNotificationsById({ids:s})}
+    err='';
+  }catch(e){err='通知を予約できませんでした';fresh=true}
+  busy=false;paint();if(again){again=false;sync()}}
+const soon=()=>{clearTimeout(tmr);tmr=setTimeout(sync,700)};
+async function ask(){try{const r=await LN.requestPermissions();granted=r.display==='granted'}catch(e){granted=false}N.asked=true;save();return granted}
+let sec=null;
+function paint(){if(!sec)return;const live=LN&&granted,T=live&&N.task,W=live&&N.weight;
+  sec.innerHTML=`<p class="eb">NOTICE — 04</p><h3>NOTIFICATION</h3>`+(!LN?'<p class="nst">アプリを入れ直すと使えるようになります。</p>':`
+  <div class="nrow"><span>タスクの時間に通知<small>カレンダーに置いたタスクの、はじまる時刻に1回</small></span><button type="button" class="tg${T?' on':''}" data-n="task" role="switch" aria-checked="${!!T}" aria-label="タスクの時間に通知"></button></div>
+  <div class="nrow"><span>朝の体重を通知<small>記録するまで${EVERY}分ごと(最大${MAX/6}時間)</small></span><button type="button" class="tg${W?' on':''}" data-n="weight" role="switch" aria-checked="${!!W}" aria-label="朝の体重を通知"></button></div>
+  ${W?`<div class="nrow sub"><span>はじめる時刻</span><div class="nb"><button type="button" data-at="-15" aria-label="15分早く">−</button><b id="ntAt">${hm(N.at)}</b><button type="button" data-at="15" aria-label="15分遅く">+</button></div></div>`:''}
+  ${err||!granted?`<p class="nst err">${err||'スマホの設定で「ぷにっとToDo」の通知を許可すると届きます'}</p>`:''}`)}
+(()=>{const bk=document.querySelector('#bkHome section.bk[aria-label="バックアップ"]');if(!bk)return;
+  sec=document.createElement('section');sec.className='bk ntc si';sec.style.setProperty('--i',4);sec.setAttribute('aria-label','通知');bk.parentNode.insertBefore(sec,bk);paint();
+  sec.addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;buzz();const k=b.dataset.n;
+    if(granted)N[k]=!N[k];else{if(!(await ask())){paint();return}N[k]=true}
+    save();paint();sync()});
+  let rep=0,wait=0;const stop=()=>{clearTimeout(wait);clearInterval(rep);if(wait||rep){wait=rep=0;save();soon()}};
+  const step=v=>{N.at=Math.max(3*60,Math.min(14*60,N.at+v));$('#ntAt').textContent=hm(N.at);buzz()};
+  sec.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-at]');if(!b)return;e.preventDefault();const v=+b.dataset.at;step(v);wait=setTimeout(()=>{rep=setInterval(()=>step(v),90)},380)});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>sec.addEventListener(n,stop))})();
+document.addEventListener('punitodo:render',soon);
+document.addEventListener('punitodo:weight',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});
+if(LN)(async()=>{
+  try{await LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra||{};
+    setTimeout(()=>{document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));if(window.PTNav)PTNav.go('todo');
+      if(x.k==='weight')PTLife.rec('weight');
+      else if(x.k==='task'){const t=PTTasks.all().find(z=>z.id===x.id);if(t)PTEdit(t)}},250)})}catch(e){}
+  if(!N.asked)await ask();
+  sync()})();
+window.PTNotice={sync,plan,state:()=>N};
 })();
 </script>
 
